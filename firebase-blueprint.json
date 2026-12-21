@@ -1,0 +1,725 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "User account role and activation record keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": {
+          "type": "string",
+          "enum": [
+            "super_admin",
+            "admin",
+            "course_coordinator",
+            "counsellor",
+            "teacher",
+            "content_editor",
+            "accountant",
+            "school_coordinator",
+            "student",
+            "parent"
+          ]
+        },
+        "status": { "type": "string", "enum": ["active", "pending_consent", "suspended"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "status", "createdAt", "updatedAt"]
+    },
+    "UserPrivateProfile": {
+      "title": "UserPrivateProfile",
+      "description": "Isolated PII profile for students, parents, and staff.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "phone": { "type": "string", "maxLength": 30 },
+        "city": { "type": "string", "maxLength": 80 },
+        "schoolName": { "type": "string", "maxLength": 160 },
+        "studentClass": { "type": "string", "maxLength": 30 },
+        "guardianName": { "type": "string", "maxLength": 120 },
+        "guardianEmail": { "type": "string", "maxLength": 200 },
+        "consentGiven": { "type": "boolean" },
+        "linkedStudentUids": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "updatedAt"]
+    },
+    "StaffInvite": {
+      "title": "StaffInvite",
+      "description": "Admin-issued staff role invitation keyed by sanitized email ID.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "name": { "type": "string", "maxLength": 120 },
+        "role": {
+          "type": "string",
+          "enum": [
+            "super_admin",
+            "admin",
+            "course_coordinator",
+            "counsellor",
+            "teacher",
+            "content_editor",
+            "accountant",
+            "school_coordinator"
+          ]
+        },
+        "status": { "type": "string", "enum": ["pending", "accepted", "revoked"] },
+        "invitedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "name", "role", "status", "invitedBy", "createdAt", "updatedAt"]
+    },
+    "Course": {
+      "title": "Course",
+      "description": "NATTON SkillX Junior course definition and syllabus.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "maxLength": 120, "pattern": "^[a-z0-9\\-]+$" },
+        "title": { "type": "string", "maxLength": 160 },
+        "program": { "type": "string", "enum": ["AI Explorer & Creator", "AI Explorer", "AI Creator", "AI for Teachers", "Proposed Track"] },
+        "category": { "type": "string", "maxLength": 100 },
+        "level": { "type": "string", "enum": ["Beginner", "Intermediate", "Advanced"] },
+        "targetClass": { "type": "string", "maxLength": 60 },
+        "mode": { "type": "string", "enum": ["Online", "Offline", "Online & Offline"] },
+        "duration": { "type": "string", "maxLength": 60 },
+        "feeAmount": { "type": "number" },
+        "billingPeriod": { "type": "string", "maxLength": 60 },
+        "isDraftProposal": { "type": "boolean" },
+        "published": { "type": "boolean" },
+        "summary": { "type": "string", "maxLength": 1000 },
+        "objectives": { "type": "array" },
+        "syllabus": { "type": "array" },
+        "projects": { "type": "array" },
+        "devices": { "type": "string", "maxLength": 300 },
+        "certificationCriteria": { "type": "string", "maxLength": 400 },
+        "instructorName": { "type": "string", "maxLength": 120 },
+        "thumbnailUrl": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["slug", "title", "program", "category", "level", "targetClass", "mode", "duration", "feeAmount", "billingPeriod", "isDraftProposal", "published", "summary", "createdAt", "updatedAt"]
+    },
+    "CourseLesson": {
+      "title": "CourseLesson",
+      "description": "LMS lesson module under a course.",
+      "type": "object",
+      "properties": {
+        "courseId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 160 },
+        "moduleTitle": { "type": "string", "maxLength": 160 },
+        "orderIndex": { "type": "integer" },
+        "contentType": { "type": "string", "enum": ["text", "video", "exercise", "quiz"] },
+        "body": { "type": "string", "maxLength": 12000 },
+        "videoUrl": { "type": "string", "maxLength": 400 },
+        "durationMinutes": { "type": "integer" },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["courseId", "title", "moduleTitle", "orderIndex", "contentType", "body", "published", "createdAt", "updatedAt"]
+    },
+    "Batch": {
+      "title": "Batch",
+      "description": "Scheduled online or offline class batch.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 140 },
+        "courseId": { "type": "string", "maxLength": 128 },
+        "courseTitle": { "type": "string", "maxLength": 160 },
+        "teacherUid": { "type": "string", "maxLength": 128 },
+        "teacherName": { "type": "string", "maxLength": 120 },
+        "scheduleDays": { "type": "string", "maxLength": 100 },
+        "scheduleTime": { "type": "string", "maxLength": 80 },
+        "mode": { "type": "string", "enum": ["Online", "Offline"] },
+        "location": { "type": "string", "maxLength": 160 },
+        "meetingLink": { "type": "string", "maxLength": 400 },
+        "capacity": { "type": "integer" },
+        "enrolledCount": { "type": "integer" },
+        "status": { "type": "string", "enum": ["Open", "Full", "In Progress", "Completed"] },
+        "startDate": { "type": "string", "maxLength": 30 },
+        "endDate": { "type": "string", "maxLength": 30 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "courseId", "courseTitle", "scheduleDays", "scheduleTime", "mode", "capacity", "enrolledCount", "status", "createdAt", "updatedAt"]
+    },
+    "Admission": {
+      "title": "Admission",
+      "description": "Online student admission application with guardian consent.",
+      "type": "object",
+      "properties": {
+        "applicationId": { "type": "string", "maxLength": 40 },
+        "applicantUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "studentClass": { "type": "string", "maxLength": 30 },
+        "dobOrAge": { "type": "string", "maxLength": 30 },
+        "schoolName": { "type": "string", "maxLength": 160 },
+        "city": { "type": "string", "maxLength": 80 },
+        "parentName": { "type": "string", "maxLength": 120 },
+        "parentEmail": { "type": "string", "maxLength": 200 },
+        "parentPhone": { "type": "string", "maxLength": 30 },
+        "courseId": { "type": "string", "maxLength": 128 },
+        "courseTitle": { "type": "string", "maxLength": 160 },
+        "batchId": { "type": "string", "maxLength": 128 },
+        "mode": { "type": "string", "enum": ["Online", "Offline"] },
+        "preferredLanguage": { "type": "string", "maxLength": 40 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "guardianConsent": { "type": "boolean" },
+        "privacyAccepted": { "type": "boolean" },
+        "status": {
+          "type": "string",
+          "enum": ["Application Submitted", "Under Review", "Consultation", "Approved", "Payment Pending", "Enrolled", "Info Requested", "Rejected"]
+        },
+        "counsellorUid": { "type": "string", "maxLength": 128 },
+        "paymentStatus": { "type": "string", "enum": ["Unpaid", "Pending", "Paid", "Offline Approved"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["applicationId", "applicantUid", "studentName", "studentClass", "schoolName", "city", "parentName", "parentEmail", "parentPhone", "courseId", "courseTitle", "mode", "guardianConsent", "privacyAccepted", "status", "paymentStatus", "createdAt", "updatedAt"]
+    },
+    "Enrollment": {
+      "title": "Enrollment",
+      "description": "Active student course and batch enrollment.",
+      "type": "object",
+      "properties": {
+        "studentUid": { "type": "string", "maxLength": 128 },
+        "parentUid": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "courseId": { "type": "string", "maxLength": 128 },
+        "courseTitle": { "type": "string", "maxLength": 160 },
+        "batchId": { "type": "string", "maxLength": 128 },
+        "teacherUid": { "type": "string", "maxLength": 128 },
+        "admissionId": { "type": "string", "maxLength": 128 },
+        "completedLessonIds": { "type": "array" },
+        "progressPercent": { "type": "number" },
+        "stars": { "type": "integer" },
+        "badges": { "type": "array" },
+        "status": { "type": "string", "enum": ["active", "completed", "paused"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentUid", "studentName", "courseId", "courseTitle", "batchId", "progressPercent", "stars", "status", "createdAt", "updatedAt"]
+    },
+    "Assignment": {
+      "title": "Assignment",
+      "description": "Course assignment created by teacher or admin.",
+      "type": "object",
+      "properties": {
+        "courseId": { "type": "string", "maxLength": 128 },
+        "batchId": { "type": "string", "maxLength": 128 },
+        "teacherUid": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 160 },
+        "instructions": { "type": "string", "maxLength": 4000 },
+        "dueDate": { "type": "string", "maxLength": 40 },
+        "maxScore": { "type": "integer" },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["courseId", "teacherUid", "title", "instructions", "dueDate", "maxScore", "published", "createdAt", "updatedAt"]
+    },
+    "AssignmentSubmission": {
+      "title": "AssignmentSubmission",
+      "description": "Student submission and teacher grading record.",
+      "type": "object",
+      "properties": {
+        "assignmentId": { "type": "string", "maxLength": 128 },
+        "courseId": { "type": "string", "maxLength": 128 },
+        "studentUid": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "teacherUid": { "type": "string", "maxLength": 128 },
+        "submissionText": { "type": "string", "maxLength": 8000 },
+        "projectUrl": { "type": "string", "maxLength": 400 },
+        "status": { "type": "string", "enum": ["Submitted", "Reviewed", "Needs Revision"] },
+        "score": { "type": "number" },
+        "feedback": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["assignmentId", "courseId", "studentUid", "studentName", "submissionText", "status", "createdAt", "updatedAt"]
+    },
+    "Quiz": {
+      "title": "Quiz",
+      "description": "Teacher-approved course quiz.",
+      "type": "object",
+      "properties": {
+        "courseId": { "type": "string", "maxLength": 128 },
+        "teacherUid": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 160 },
+        "difficulty": { "type": "string", "enum": ["Beginner", "Intermediate", "Advanced"] },
+        "questions": { "type": "array" },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["courseId", "teacherUid", "title", "questions", "published", "createdAt", "updatedAt"]
+    },
+    "QuizAttempt": {
+      "title": "QuizAttempt",
+      "description": "Student quiz attempt result.",
+      "type": "object",
+      "properties": {
+        "quizId": { "type": "string", "maxLength": 128 },
+        "courseId": { "type": "string", "maxLength": 128 },
+        "studentUid": { "type": "string", "maxLength": 128 },
+        "score": { "type": "integer" },
+        "totalQuestions": { "type": "integer" },
+        "answers": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["quizId", "courseId", "studentUid", "score", "totalQuestions", "createdAt"]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Class session attendance marked by teacher or admin.",
+      "type": "object",
+      "properties": {
+        "batchId": { "type": "string", "maxLength": 128 },
+        "courseId": { "type": "string", "maxLength": 128 },
+        "studentUid": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "teacherUid": { "type": "string", "maxLength": 128 },
+        "sessionDate": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "enum": ["Present", "Absent", "Late", "Excused"] },
+        "notes": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["batchId", "courseId", "studentUid", "studentName", "teacherUid", "sessionDate", "status", "createdAt", "updatedAt"]
+    },
+    "Appointment": {
+      "title": "Appointment",
+      "description": "Booked trial class or parent/school consultation.",
+      "type": "object",
+      "properties": {
+        "requesterUid": { "type": "string", "maxLength": 128 },
+        "parentName": { "type": "string", "maxLength": 120 },
+        "studentClass": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "appointmentType": { "type": "string", "maxLength": 100 },
+        "mode": { "type": "string", "enum": ["Online", "Offline"] },
+        "date": { "type": "string", "maxLength": 20 },
+        "timeSlot": { "type": "string", "maxLength": 30 },
+        "slotKey": { "type": "string", "maxLength": 128 },
+        "message": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["Pending", "Confirmed", "Rescheduled", "Completed", "Cancelled", "No Show"] },
+        "counsellorUid": { "type": "string", "maxLength": 128 },
+        "meetingLink": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["requesterUid", "parentName", "email", "phone", "appointmentType", "mode", "date", "timeSlot", "slotKey", "status", "createdAt", "updatedAt"]
+    },
+    "BookedSlot": {
+      "title": "BookedSlot",
+      "description": "Non-PII atomic slot lock to prevent double booking.",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "maxLength": 20 },
+        "timeSlot": { "type": "string", "maxLength": 30 },
+        "mode": { "type": "string", "enum": ["Online", "Offline"] },
+        "appointmentId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["active", "released"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["date", "timeSlot", "mode", "appointmentId", "status", "createdAt"]
+    },
+    "Event": {
+      "title": "Event",
+      "description": "Public workshop, webinar, exhibition, or school AI awareness event.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "maxLength": 120 },
+        "title": { "type": "string", "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 4000 },
+        "eventType": { "type": "string", "maxLength": 80 },
+        "location": { "type": "string", "maxLength": 160 },
+        "mode": { "type": "string", "enum": ["Online", "Offline", "Hybrid"] },
+        "startDateTime": { "type": "string", "maxLength": 50 },
+        "endDateTime": { "type": "string", "maxLength": 50 },
+        "registrationFee": { "type": "number" },
+        "capacity": { "type": "integer" },
+        "registeredCount": { "type": "integer" },
+        "published": { "type": "boolean" },
+        "featuredImageUrl": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["slug", "title", "description", "eventType", "location", "mode", "startDateTime", "registrationFee", "capacity", "registeredCount", "published", "createdAt", "updatedAt"]
+    },
+    "EventRegistration": {
+      "title": "EventRegistration",
+      "description": "Participant registration for a workshop or event.",
+      "type": "object",
+      "properties": {
+        "eventId": { "type": "string", "maxLength": 128 },
+        "eventTitle": { "type": "string", "maxLength": 160 },
+        "registrantUid": { "type": "string", "maxLength": 128 },
+        "participantName": { "type": "string", "maxLength": 120 },
+        "parentOrContactName": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "studentClass": { "type": "string", "maxLength": 40 },
+        "schoolName": { "type": "string", "maxLength": 160 },
+        "status": { "type": "string", "enum": ["Confirmed", "Waitlisted", "Attended", "Cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["eventId", "eventTitle", "registrantUid", "participantName", "email", "phone", "status", "createdAt", "updatedAt"]
+    },
+    "BlogPost": {
+      "title": "BlogPost",
+      "description": "Junior educational blog article.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "maxLength": 140 },
+        "title": { "type": "string", "maxLength": 200 },
+        "excerpt": { "type": "string", "maxLength": 600 },
+        "content": { "type": "string", "maxLength": 20000 },
+        "category": { "type": "string", "maxLength": 80 },
+        "authorName": { "type": "string", "maxLength": 120 },
+        "readingTime": { "type": "string", "maxLength": 30 },
+        "featuredImageUrl": { "type": "string", "maxLength": 400 },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "seoTitle": { "type": "string", "maxLength": 200 },
+        "metaDescription": { "type": "string", "maxLength": 300 },
+        "publishedAt": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["slug", "title", "excerpt", "content", "category", "authorName", "readingTime", "status", "createdAt", "updatedAt"]
+    },
+    "Enquiry": {
+      "title": "Enquiry",
+      "description": "CRM lead and enquiry record.",
+      "type": "object",
+      "properties": {
+        "submitterUid": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "studentClass": { "type": "string", "maxLength": 40 },
+        "source": { "type": "string", "maxLength": 80 },
+        "subject": { "type": "string", "maxLength": 160 },
+        "message": { "type": "string", "maxLength": 2000 },
+        "pipelineStage": {
+          "type": "string",
+          "enum": ["New", "Contacted", "Interested", "Demo Booked", "Follow-up", "Enrolled", "Closed"]
+        },
+        "assignedCounsellorUid": { "type": "string", "maxLength": 128 },
+        "followUpDate": { "type": "string", "maxLength": 30 },
+        "internalNotes": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["submitterUid", "name", "email", "phone", "source", "message", "pipelineStage", "createdAt", "updatedAt"]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Fee payment and invoice record.",
+      "type": "object",
+      "properties": {
+        "payerUid": { "type": "string", "maxLength": 128 },
+        "admissionId": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "courseTitle": { "type": "string", "maxLength": 160 },
+        "amount": { "type": "number" },
+        "discount": { "type": "number" },
+        "currency": { "type": "string", "maxLength": 10 },
+        "method": { "type": "string", "enum": ["Razorpay", "Offline Cash", "Bank Transfer", "UPI"] },
+        "gatewayOrderId": { "type": "string", "maxLength": 128 },
+        "gatewayPaymentId": { "type": "string", "maxLength": 128 },
+        "invoiceNumber": { "type": "string", "maxLength": 60 },
+        "status": { "type": "string", "enum": ["Created", "Paid", "Offline Approved", "Failed", "Refunded"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["payerUid", "studentName", "courseTitle", "amount", "currency", "method", "invoiceNumber", "status", "createdAt", "updatedAt"]
+    },
+    "Certificate": {
+      "title": "Certificate",
+      "description": "Issued completion or event certificate.",
+      "type": "object",
+      "properties": {
+        "certificateCode": { "type": "string", "maxLength": 60 },
+        "recipientUid": { "type": "string", "maxLength": 128 },
+        "recipientName": { "type": "string", "maxLength": 120 },
+        "title": { "type": "string", "maxLength": 160 },
+        "courseOrEventTitle": { "type": "string", "maxLength": 160 },
+        "issuedBy": { "type": "string", "maxLength": 120 },
+        "issuedDate": { "type": "string", "maxLength": 30 },
+        "status": { "type": "string", "enum": ["Issued", "Revoked"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["certificateCode", "recipientUid", "recipientName", "title", "courseOrEventTitle", "issuedBy", "issuedDate", "status", "createdAt"]
+    },
+    "SchoolPartnership": {
+      "title": "SchoolPartnership",
+      "description": "School collaboration, AI workshop, and teacher training request.",
+      "type": "object",
+      "properties": {
+        "requesterUid": { "type": "string", "maxLength": 128 },
+        "schoolName": { "type": "string", "maxLength": 180 },
+        "city": { "type": "string", "maxLength": 80 },
+        "contactPerson": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "requestType": { "type": "string", "enum": ["AI Awareness Workshop", "Teacher Training", "Full School AI Program"] },
+        "estimatedStudents": { "type": "integer" },
+        "preferredDates": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["Requested", "In Discussion", "Scheduled", "Completed", "Active Partner"] },
+        "assignedCoordinatorUid": { "type": "string", "maxLength": 128 },
+        "notes": { "type": "string", "maxLength": 1500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["requesterUid", "schoolName", "city", "contactPerson", "email", "phone", "requestType", "status", "createdAt", "updatedAt"]
+    },
+    "StudentProject": {
+      "title": "StudentProject",
+      "description": "Consent-verified student AI/coding/robotics showcase project.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 160 },
+        "category": { "type": "string", "maxLength": 80 },
+        "studentFirstName": { "type": "string", "maxLength": 80 },
+        "studentClass": { "type": "string", "maxLength": 30 },
+        "summary": { "type": "string", "maxLength": 600 },
+        "demoUrl": { "type": "string", "maxLength": 400 },
+        "consentVerified": { "type": "boolean" },
+        "approved": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "studentFirstName", "studentClass", "summary", "consentVerified", "approved", "createdAt", "updatedAt"]
+    },
+    "Testimonial": {
+      "title": "Testimonial",
+      "description": "Administrator-approved genuine parent or educator testimonial.",
+      "type": "object",
+      "properties": {
+        "authorName": { "type": "string", "maxLength": 120 },
+        "authorRole": { "type": "string", "maxLength": 120 },
+        "quote": { "type": "string", "maxLength": 800 },
+        "approved": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorName", "authorRole", "quote", "approved", "createdAt"]
+    },
+    "FaqItem": {
+      "title": "FaqItem",
+      "description": "Published FAQ question and answer.",
+      "type": "object",
+      "properties": {
+        "question": { "type": "string", "maxLength": 300 },
+        "answer": { "type": "string", "maxLength": 2000 },
+        "category": { "type": "string", "maxLength": 80 },
+        "orderIndex": { "type": "integer" },
+        "published": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["question", "answer", "category", "orderIndex", "published", "updatedAt"]
+    },
+    "MediaFile": {
+      "title": "MediaFile",
+      "description": "Media asset metadata with consent tracking.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 160 },
+        "category": { "type": "string", "enum": ["Session Photo", "Illustration", "Brochure", "Video", "Document"] },
+        "url": { "type": "string", "maxLength": 600 },
+        "altText": { "type": "string", "maxLength": 300 },
+        "consentVerified": { "type": "boolean" },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "url", "altText", "consentVerified", "published", "createdAt"]
+    },
+    "CmsSetting": {
+      "title": "CmsSetting",
+      "description": "Website CMS configuration, announcements, pricing plans, and slot rules.",
+      "type": "object",
+      "properties": {
+        "key": { "type": "string", "maxLength": 100 },
+        "payload": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["key", "payload", "updatedAt"]
+    },
+    "NotificationItem": {
+      "title": "NotificationItem",
+      "description": "In-app and email/WhatsApp delivery tracking notification.",
+      "type": "object",
+      "properties": {
+        "recipientUid": { "type": "string", "maxLength": 128 },
+        "channel": { "type": "string", "enum": ["in_app", "email", "whatsapp"] },
+        "template": { "type": "string", "maxLength": 80 },
+        "title": { "type": "string", "maxLength": 160 },
+        "body": { "type": "string", "maxLength": 1000 },
+        "deliveryStatus": { "type": "string", "enum": ["delivered", "queued", "not_configured", "failed"] },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientUid", "channel", "template", "title", "body", "deliveryStatus", "read", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable admin/security audit trail.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 200 },
+        "action": { "type": "string", "maxLength": 120 },
+        "targetCollection": { "type": "string", "maxLength": 80 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "details": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "actorEmail", "action", "targetCollection", "targetId", "createdAt"]
+    },
+    "ConsentRecord": {
+      "title": "ConsentRecord",
+      "description": "Child privacy guardian consent and withdrawal log.",
+      "type": "object",
+      "properties": {
+        "userUid": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "guardianName": { "type": "string", "maxLength": 120 },
+        "guardianEmail": { "type": "string", "maxLength": 200 },
+        "consentType": { "type": "string", "enum": ["admission", "media_publication", "account_activation", "deletion_request"] },
+        "granted": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userUid", "studentName", "guardianName", "guardianEmail", "consentType", "granted", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "User role and status document."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateProfile" },
+      "description": "Isolated user PII and linked student IDs."
+    },
+    "/staff_invites/{inviteId}": {
+      "schema": { "$ref": "#/entities/StaffInvite" },
+      "description": "Admin-issued staff role invitations."
+    },
+    "/courses/{courseId}": {
+      "schema": { "$ref": "#/entities/Course" },
+      "description": "Public and draft courses."
+    },
+    "/courses/{courseId}/lessons/{lessonId}": {
+      "schema": { "$ref": "#/entities/CourseLesson" },
+      "description": "Course syllabus lessons."
+    },
+    "/batches/{batchId}": {
+      "schema": { "$ref": "#/entities/Batch" },
+      "description": "Course class batches."
+    },
+    "/admissions/{admissionId}": {
+      "schema": { "$ref": "#/entities/Admission" },
+      "description": "Student online admission applications."
+    },
+    "/enrollments/{enrollmentId}": {
+      "schema": { "$ref": "#/entities/Enrollment" },
+      "description": "Active student course enrollments."
+    },
+    "/assignments/{assignmentId}": {
+      "schema": { "$ref": "#/entities/Assignment" },
+      "description": "Course assignments."
+    },
+    "/assignment_submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/AssignmentSubmission" },
+      "description": "Student assignment submissions and grades."
+    },
+    "/quizzes/{quizId}": {
+      "schema": { "$ref": "#/entities/Quiz" },
+      "description": "Published course quizzes."
+    },
+    "/quiz_attempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/QuizAttempt" },
+      "description": "Student quiz attempts."
+    },
+    "/attendance/{attendanceId}": {
+      "schema": { "$ref": "#/entities/AttendanceRecord" },
+      "description": "Student attendance records."
+    },
+    "/appointments/{appointmentId}": {
+      "schema": { "$ref": "#/entities/Appointment" },
+      "description": "Booked demo and consultation appointments."
+    },
+    "/booked_slots/{slotKey}": {
+      "schema": { "$ref": "#/entities/BookedSlot" },
+      "description": "Non-PII atomic slot locks."
+    },
+    "/events/{eventId}": {
+      "schema": { "$ref": "#/entities/Event" },
+      "description": "Events and workshops."
+    },
+    "/event_registrations/{registrationId}": {
+      "schema": { "$ref": "#/entities/EventRegistration" },
+      "description": "Event participant registrations."
+    },
+    "/blogs/{blogId}": {
+      "schema": { "$ref": "#/entities/BlogPost" },
+      "description": "Junior educational blog articles."
+    },
+    "/enquiries/{enquiryId}": {
+      "schema": { "$ref": "#/entities/Enquiry" },
+      "description": "Lead and enquiry CRM records."
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/Payment" },
+      "description": "Payment and invoice records."
+    },
+    "/certificates/{certificateId}": {
+      "schema": { "$ref": "#/entities/Certificate" },
+      "description": "Issued certificates."
+    },
+    "/school_partnerships/{partnershipId}": {
+      "schema": { "$ref": "#/entities/SchoolPartnership" },
+      "description": "School partnership and workshop requests."
+    },
+    "/student_projects/{projectId}": {
+      "schema": { "$ref": "#/entities/StudentProject" },
+      "description": "Approved student showcase projects."
+    },
+    "/testimonials/{testimonialId}": {
+      "schema": { "$ref": "#/entities/Testimonial" },
+      "description": "Approved genuine testimonials."
+    },
+    "/faqs/{faqId}": {
+      "schema": { "$ref": "#/entities/FaqItem" },
+      "description": "Published FAQ items."
+    },
+    "/media_files/{mediaId}": {
+      "schema": { "$ref": "#/entities/MediaFile" },
+      "description": "Media library items with consent status."
+    },
+    "/cms_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/CmsSetting" },
+      "description": "Homepage CMS, announcements, pricing, slot rules, SEO, migration report."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/NotificationItem" },
+      "description": "User notifications."
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Admin security audit logs."
+    },
+    "/consent_records/{consentId}": {
+      "schema": { "$ref": "#/entities/ConsentRecord" },
+      "description": "Guardian consent and withdrawal records."
+    }
+  }
+}

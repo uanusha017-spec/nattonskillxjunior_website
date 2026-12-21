@@ -1,0 +1,1537 @@
+# MASTER PROMPT — NATTON SKILLX JUNIOR
+## Complete 3D Animated Educational Website, LMS, CRM and Administration Platform
+
+### 1. Role and primary objective
+
+Act as a senior full-stack developer, creative UI/UX designer, Three.js animation developer, educational technology architect, database engineer, SEO specialist and cybersecurity engineer.
+
+Design and develop a complete, production-ready educational website and end-to-end web application for **NATTON SkillX Junior**.
+
+The platform provides Artificial Intelligence, coding, robotics, digital creativity and future technology education for students from Class 4 to Class 12.
+
+The application must include:
+
+- Premium animated public website
+- 3D cartoon educational hero section
+- Complete backend and persistent database
+- Secure authentication and role-based access
+- Learning Management System (LMS)
+- Student, parent and teacher portals
+- Super admin and admin dashboards
+- Course and batch management
+- Online admission management
+- Appointment booking system
+- Events and workshops
+- Blog and content management
+- Enquiry and lead management CRM
+- Payment and invoice management
+- Attendance and student performance
+- Certificate management
+- School partnership management
+- Analytics and downloadable reports
+
+Do not generate only a frontend prototype. Implement functional backend APIs, authentication, database operations and working business workflows.
+
+---
+
+### 2. Reference website and content migration
+
+Primary reference:
+
+https://nattonskillx.com/
+
+Junior-specific reference:
+
+https://nattonskillx.com/junior
+
+Inspect the reference website, navigation, accessible sitemap, Junior-related pages, programs, blogs, events, media gallery, FAQs and contact information.
+
+Extract and migrate only content relevant to NATTON SkillX Junior.
+
+Include:
+
+- AI Explorer
+- AI Creator
+- AI for Teachers
+- AI awareness workshops
+- School AI programs
+- Junior educational blogs
+- Junior events and workshops
+- Student and parent consultations
+- Trial classes
+- Relevant school activity photographs
+- Junior FAQs
+- Course brochure information
+- Certification information
+
+Exclude unrelated SkillX Pro courses, corporate programs, adult professional training, placement tools and entrepreneur programs.
+
+Simplify lengthy content into clear, parent-friendly and student-friendly English.
+
+Do not invent testimonials, school partnerships, student counts, accreditation, course outcomes or certification claims.
+
+Create a content migration report showing source URL, content migrated, migration status and missing information.
+
+All migrated content must be editable through the admin dashboard.
+
+---
+
+### 3. Branding and visual identity
+
+Use the uploaded NATTON SkillX Junior logo as the official brand logo.
+
+Preserve the original logo proportions, typography, colours and appearance.
+
+Do not redesign or replace the logo.
+
+Use the following suggested logo-inspired colour palette:
+
+- Midnight Navy: #101641
+- Ocean Blue: #086A9D
+- Bright Cyan: #35C5E6
+- Junior Orange: #F47B20
+- Coral Red: #F15B40
+- Lime Green: #A4CF39
+- Golden Yellow: #F5CB36
+- Soft White: #F8FAFF
+- Body Text: #334155
+
+Use navy and blue as primary colours. Use orange, yellow, lime green and cyan for educational highlights and interactive elements.
+
+Typography:
+
+- Headings: Fredoka or Plus Jakarta Sans
+- Body content: Poppins or Nunito Sans
+- Dashboard: Inter
+
+Design requirements:
+
+- Premium educational brand appearance
+- Colourful 3D cartoon characters
+- Creative layouts with organic shapes
+- Soft gradients and shadows
+- Rounded cards
+- Interactive educational illustrations
+- Attractive animated buttons
+- Custom educational icons
+- Consistent spacing
+- Strong readability
+- Responsive mobile-first design
+
+Do not make the website look like a generic corporate website, ordinary school template or AI-generated dashboard template.
+
+Each section must have a distinctive layout while maintaining consistent branding.
+
+---
+
+### 4. Technology stack
+
+Use the following recommended architecture:
+
+**Frontend**
+
+- React with Vite and TypeScript
+- Tailwind CSS
+- Three.js
+- React Three Fiber
+- Drei
+- GSAP and ScrollTrigger
+- Motion animations
+- React Router
+- TanStack Query
+
+**Backend**
+
+- Node.js
+- Express.js
+- TypeScript
+- REST APIs
+- PostgreSQL
+- Prisma ORM
+
+**Authentication and storage**
+
+- Supabase Authentication or an equivalent secure authentication provider
+- Supabase Storage or compatible object storage
+- Secure role-based authorization
+- Email verification
+- Password recovery
+- Protected API endpoints
+
+**Additional integrations**
+
+- Razorpay for optional online payments
+- Email notification provider
+- WhatsApp enquiry integration
+- Google Calendar integration
+- PDF report and certificate generation
+- Excel and CSV export
+- Google Analytics integration
+
+Use environment variables for secrets.
+
+Never expose database credentials, service-role keys or payment secrets in frontend code.
+
+Provide .env.example, database migrations, seed scripts, installation instructions and production deployment instructions.
+
+---
+
+### 5. Premium navigation bar
+
+Create a responsive, attractive navigation bar.
+
+Desktop layout:
+
+- Official Junior logo
+- Home
+- About Us
+- Courses dropdown
+- Schools
+- Events
+- Resources dropdown
+- Contact
+- Login
+- Book Free Demo button
+
+Courses dropdown:
+
+- AI Explorer
+- AI Creator
+- AI for Teachers
+- All Courses
+
+Resources dropdown:
+
+- Blogs
+- Student Projects
+- Media Gallery
+- Download Brochure
+- FAQs
+
+Add an optional announcement bar above the navbar:
+
+“Free AI Awareness Workshops for Schools, Teachers and Students.”
+
+Include a Book Slot button.
+
+Use smooth dropdown animations, sticky navigation and mobile hamburger navigation.
+
+All menu items and buttons must navigate to actual working pages.
+
+---
+
+### 6. Full-screen 3D animated hero section
+
+Create an extraordinary full-screen cinematic 3D educational hero section.
+
+Avoid a conventional two-column hero with text on one side and a static image on the other.
+
+Create one immersive, visually connected educational environment.
+
+**Hero concept: The Future AI Learning Universe**
+
+Display a friendly futuristic AI robot, school students, an interactive digital book, laptops, coding screens, robotics equipment, AI holograms and floating educational objects.
+
+The educational objects should emerge from the digital book, forming a magical futuristic learning universe.
+
+Use premium animated-movie-quality 3D cartoon characters with expressive faces, natural materials, soft shadows and cinematic lighting.
+
+Hero animations:
+
+1. Digital learning book opens.
+2. Colourful technology particles emerge.
+3. Friendly AI robot appears and waves.
+4. Students interact with floating AI screens.
+5. Coding, robotics and creative tools appear.
+6. Educational objects gently float and rotate.
+7. Camera smoothly moves through the scene.
+8. Animation returns to its original state seamlessly.
+
+Use Three.js, React Three Fiber and GSAP to implement the hero.
+
+Use pointer-based parallax and subtle scroll-controlled movement.
+
+**Hero content**
+
+Small label:
+
+THE FUTURE OF LEARNING STARTS HERE
+
+Main heading:
+
+Little Minds. Big Ideas. Limitless Futures.
+
+Supporting text:
+
+Help your child explore Artificial Intelligence, coding, robotics and creative technology through exciting hands-on learning experiences.
+
+Highlight:
+
+Learn • Explore • Create • Innovate
+
+Buttons:
+
+- Explore Courses
+- Book a Free Trial Class
+
+Supporting information:
+
+- Class 4 to Class 12
+- Online and Offline Learning
+- Hands-on AI Projects
+
+Keep the hero text readable at all times.
+
+Use optimized GLB models, compressed textures, lazy loading and responsive rendering.
+
+On low-performance devices, provide an optimized image or video fallback. Respect reduced-motion accessibility preferences.
+
+Never use text embedded inside generated background images.
+
+---
+
+### 7. Homepage complete section layout
+
+Create the homepage with the following sections.
+
+**Section 1 — Announcement and navigation**
+
+Display announcements, logo, navigation and demo booking CTA.
+
+**Section 2 — Immersive 3D animated hero**
+
+Use the Future AI Learning Universe concept.
+
+**Section 3 — About NATTON SkillX Junior**
+
+Introduce the platform and explain how future technology education helps children build creativity, confidence, problem-solving and digital skills.
+
+Use attractive 3D cartoon educational visuals and simple English.
+
+**Section 4 — Explore the world of AI and future technology**
+
+Display six interactive educational categories:
+
+1. Artificial Intelligence and Generative AI
+2. Coding and Programming
+3. Robotics and Smart Technology
+4. AI Creativity and Digital Designing
+5. Website, App and Game Development
+6. Machine Learning and Future Skills
+
+Use custom 3D illustrations for every category.
+
+Each card must contain an icon or illustration, title, short description and Explore button.
+
+These are proposed curriculum categories. Allow administrators to approve and publish them.
+
+**Section 5 — Choose your learning path**
+
+Display three main programs:
+
+AI Explorer — Class 4–7
+
+Introduce AI using creative activities, games and beginner-friendly projects.
+
+AI Creator — Class 8–12
+
+Introduce practical AI projects, programming, problem-solving and advanced digital tools.
+
+AI for Teachers — Educators
+
+Introduce AI-assisted lesson planning, classroom activities and educational productivity.
+
+Each program must link to its detailed page.
+
+**Section 6 — Flexible learning plans**
+
+Create two attractive pricing cards using the following supplied business information.
+
+Weekday AI Classes:
+
+- Monday to Friday
+- 6:00 PM to 7:00 PM
+- Online classes
+- ₹1,999
+
+Weekend AI Classes:
+
+- Saturday and Sunday
+- 6:00 PM to 8:00 PM
+- Offline classes
+- ₹999
+
+Allow administrators to configure the fee billing period, duration, taxes, batch availability, discounts and admission status.
+
+Do not assume the displayed fees are monthly or one-time until configured by the administrator.
+
+Add Enroll Now and Book Free Demo buttons.
+
+**Section 7 — Interactive learning journey**
+
+Create an animated roadmap showing:
+
+Discover → Learn → Practice → Create → Showcase → Celebrate
+
+Use a friendly robot mascot travelling between each learning stage.
+
+**Section 8 — Why parents choose us**
+
+Display:
+
+- Future-ready skills
+- Safe and responsible AI
+- Project-based learning
+- Creativity and innovation
+- Confidence building
+- Age-appropriate education
+- Online and offline flexibility
+- Completion certificates where applicable
+
+**Section 9 — Student projects**
+
+Display approved student projects related to AI, games, robotics, coding and creative technology.
+
+Use filterable project cards.
+
+Only publish student names, photographs or videos with appropriate consent.
+
+**Section 10 — Events and workshops**
+
+Show upcoming workshops, webinars, school awareness sessions and exhibitions.
+
+Add event date, location, mode, seats available and registration CTA.
+
+Automatically retrieve published events from the database.
+
+**Section 11 — School partnerships**
+
+Explain school AI education, teacher training, workshops and educational collaboration.
+
+Add a Book School Workshop button.
+
+**Section 12 — Real learning experiences**
+
+Display approved photographs and videos of actual educational sessions from the reference website or administrator uploads.
+
+Clearly distinguish real photographs from cartoon illustrations.
+
+**Section 13 — Parent testimonials**
+
+Create an attractive testimonial carousel.
+
+Show only genuine, administrator-approved testimonials.
+
+Hide this section when verified testimonials are unavailable.
+
+**Section 14 — Latest blogs**
+
+Automatically display the latest published Junior blog posts.
+
+Include featured image, category, reading time, publish date and Read More button.
+
+**Section 15 — Frequently asked questions**
+
+Create an animated accordion with questions related to:
+
+- Course eligibility
+- Coding experience
+- Age and class requirements
+- Course duration
+- Fees
+- Online and offline classes
+- Trial classes
+- Certification
+- Learning devices
+- AI safety
+- Missed classes
+- School workshops
+
+**Section 16 — Final call to action**
+
+Heading:
+
+Give Your Child a Head Start in the AI-Powered Future.
+
+Buttons:
+
+- Book a Free Consultation
+- Enroll Now
+- Download Brochure
+
+**Section 17 — Footer**
+
+Include official logo, course links, useful links, contact details, social media links and legal policies.
+
+Contact information:
+
+Phone: +91 7795512226
+
+Email: juniornattonskillx@gmail.com
+
+Website: nattonskillx.com
+
+Office locations: Hubballi and Bengaluru, Karnataka, India.
+
+Use social media links only when verified or configured by the administrator.
+
+---
+
+### 8. Courses offered and detailed course pages
+
+Create a dynamic course catalogue with filters for:
+
+- Student class
+- Learning category
+- Beginner, intermediate and advanced levels
+- Online and offline mode
+- Course duration
+- Available batches
+- Price
+
+Create a separate SEO-friendly URL for every course.
+
+Each course detail page must contain:
+
+- Course banner
+- Course overview
+- Eligibility
+- Learning objectives
+- Detailed module-wise syllabus
+- Duration
+- Fees and billing period
+- Batch timings
+- Learning mode
+- Instructor information
+- Practical projects
+- Required devices
+- Certification criteria
+- FAQs
+- Enrollment button
+- Free trial booking
+- Download brochure
+
+Allow complete course CRUD operations through the admin dashboard.
+
+Create a proposed curriculum structure:
+
+**Class 4–7**
+
+- Introduction to AI
+- AI in everyday life
+- Visual programming
+- Scratch
+- Logical thinking
+- Creative AI activities
+- Digital storytelling
+- Introduction to robotics
+- Online safety
+
+**Class 8–10**
+
+- Generative AI
+- Prompt writing
+- Python fundamentals
+- Website development
+- Game development
+- Robotics simulation
+- Introduction to machine learning
+- Responsible AI
+- Practical mini projects
+
+**Class 11–12**
+
+- Python programming
+- AI application development
+- Data analysis fundamentals
+- Machine learning fundamentals
+- Website and application development
+- AI automation
+- Introduction to AI agents
+- Digital portfolios
+- Capstone projects
+
+Treat these modules as draft curriculum proposals pending admin approval, not as already verified course offerings.
+
+---
+
+### 9. Online admission system
+
+Create a complete student admission workflow.
+
+Admission form fields:
+
+- Student full name
+- Class
+- Age or date of birth only when necessary
+- School name
+- City
+- Parent or guardian name
+- Parent email
+- Parent phone number
+- Selected course
+- Preferred batch
+- Learning mode
+- Preferred language
+- Additional requirements
+- Guardian consent
+- Privacy acknowledgement
+
+Admission workflow:
+
+Application Submitted → Under Review → Consultation → Approved → Payment → Enrollment → Student Account Activation
+
+Generate a unique application ID.
+
+Store all applications in the database.
+
+Allow administrators to:
+
+- View applications
+- Search and filter
+- Approve or reject
+- Assign counsellors
+- Assign batches
+- Request missing information
+- Send admission notifications
+- Generate admission letters
+- Export applications
+
+Do not create a paid enrollment unless payment is verified or an authorized administrator approves an offline payment.
+
+---
+
+### 10. Appointment booking system
+
+Create a complete calendar-based appointment booking module.
+
+Appointment types:
+
+- Free AI consultation
+- Free trial class
+- Parent consultation
+- Course counselling
+- School workshop discussion
+- Teacher training consultation
+- Online demo
+- Offline demo
+
+Booking form:
+
+- Parent or guardian name
+- Student class, where applicable
+- Email
+- Phone
+- Appointment type
+- Preferred mode
+- Date
+- Available time slot
+- Message
+
+Display only available slots.
+
+Use database transactions and uniqueness constraints to prevent duplicate bookings.
+
+Allow administrators to configure:
+
+- Working hours
+- Appointment duration
+- Available weekdays
+- Holiday dates
+- Break times
+- Counsellor availability
+- Maximum appointments
+
+Appointment statuses:
+
+Pending, Confirmed, Rescheduled, Completed, Cancelled and No Show.
+
+Send confirmation and reminder notifications using configured providers.
+
+Provide optional Google Calendar synchronization and meeting-link generation.
+
+Never display fake booking confirmations or meeting links.
+
+---
+
+### 11. Authentication and user roles
+
+Implement secure authentication with the following roles:
+
+1. Super Admin
+2. Admin
+3. Course Coordinator
+4. Counsellor
+5. Teacher
+6. Content Editor
+7. Accountant
+8. School Coordinator
+9. Student
+10. Parent or Guardian
+
+Create separate dashboards and permissions for each role.
+
+Authentication features:
+
+- Login
+- Registration
+- Email verification
+- Forgot password
+- Reset password
+- Secure logout
+- Session expiration
+- Role-based route protection
+- Account activation and deactivation
+- Optional multi-factor authentication for administrators
+
+Disable public administrator registration.
+
+Super administrators must create or invite authorized staff accounts.
+
+Students must not have unrestricted access to other students' personal information.
+
+Parent accounts must only access their linked children.
+
+Enforce permissions on the backend, not only in frontend menus.
+
+---
+
+### 12. Super admin dashboard
+
+Create a professional, premium admin panel using a navy, white and cyan colour combination with subtle colourful highlights.
+
+Use collapsible sidebar navigation, breadcrumbs, global search, notifications and profile settings.
+
+Display dashboard cards for:
+
+- Total students
+- Active students
+- Total courses
+- Active batches
+- New admissions
+- Pending enquiries
+- Upcoming appointments
+- Upcoming events
+- Teachers
+- School partnerships
+- Total collected revenue
+- Pending payments
+- Course completion rate
+
+Display real database-driven charts:
+
+- Monthly admissions
+- Revenue trends
+- Course popularity
+- Appointment conversion
+- Attendance overview
+- Student performance
+- Enquiry sources
+- Online versus offline enrollments
+
+Include date-range filters and Excel/CSV exports.
+
+Never populate production analytics with fabricated statistics.
+
+---
+
+### 13. Complete admin panel modules
+
+Create the following administration modules with functional CRUD operations where applicable.
+
+**Website CMS**
+
+- Homepage section management
+- Hero content and media
+- Navigation management
+- Announcements
+- About page
+- Contact information
+- CTA buttons
+- Footer management
+- FAQ management
+- Testimonials
+- Legal pages
+- SEO settings
+
+**Course management**
+
+- Categories
+- Programs
+- Courses
+- Course modules
+- Lessons
+- Course duration
+- Pricing
+- Brochures
+- Course thumbnails
+- Instructors
+- Publish and unpublish
+
+**Student management**
+
+- Student profiles
+- Parent details
+- Admissions
+- Enrollment history
+- Attendance
+- Performance
+- Assigned courses
+- Certificates
+- Account status
+
+**Teacher management**
+
+- Teacher profiles
+- Qualifications
+- Assigned courses
+- Batch schedules
+- Availability
+- Lesson management
+- Student assessments
+
+**Batch management**
+
+- Batch name
+- Assigned teacher
+- Course
+- Schedule
+- Mode
+- Start and end dates
+- Maximum capacity
+- Enrolled students
+- Available seats
+- Classroom or meeting link
+- Batch status
+
+**Appointment management**
+
+- Calendar view
+- List view
+- Counsellor assignment
+- Slot configuration
+- Confirmation
+- Rescheduling
+- Cancellation
+- Appointment history
+
+**Event management**
+
+- Event title
+- Description
+- Featured image
+- Event type
+- Location
+- Mode
+- Start and end time
+- Registration fee
+- Capacity
+- Registration deadline
+- Participant management
+- Attendance
+- Event gallery
+- Event certificates
+
+**Blog management**
+
+- Blog title
+- Slug
+- Featured image
+- Author
+- Category
+- Tags
+- Rich-text content
+- Draft and published status
+- Scheduled publication
+- SEO title
+- Meta description
+- Canonical URL
+- Related blogs
+
+**Media management**
+
+- Images
+- Videos
+- Documents
+- Brochures
+- Alternative text
+- File categories
+- Upload validation
+- Media usage tracking
+- Consent status for student media
+
+**Lead and enquiry CRM**
+
+- Website enquiries
+- Trial class requests
+- Course enquiries
+- Appointment requests
+- Brochure requests
+- School enquiries
+- Lead source
+- Assigned counsellor
+- Follow-up date
+- Internal notes
+- Communication history
+- Conversion status
+
+CRM pipeline:
+
+New → Contacted → Interested → Demo Booked → Follow-up → Enrolled → Closed
+
+**Payment management**
+
+- Course fee configuration
+- Discounts
+- Payment records
+- Pending fees
+- Installments
+- Refund records
+- Receipt generation
+- Invoice generation
+- Transaction history
+- Razorpay reconciliation
+
+**School partnership management**
+
+- School name
+- School location
+- Authorized contact person
+- Workshop requests
+- Teacher training requests
+- Partnership status
+- Assigned coordinator
+- Workshop schedule
+- School-specific reports
+
+**Reports**
+
+- Student report
+- Admissions report
+- Revenue report
+- Attendance report
+- Course completion report
+- Appointment report
+- Event registration report
+- School partnership report
+- Lead conversion report
+
+**System settings**
+
+- Brand logo
+- Colour settings
+- Email templates
+- Notification preferences
+- Payment settings
+- User roles
+- API integration settings
+- Audit logs
+- Backup configuration
+
+Include search, sorting, filters, pagination, validation, bulk actions where appropriate and confirmation dialogs for destructive actions.
+
+---
+
+### 14. Student learning management system
+
+Create a visually attractive, gamified student dashboard.
+
+Use the official Junior branding and a friendly cartoon robot mascot.
+
+Dashboard features:
+
+- Welcome message
+- Enrolled courses
+- Continue learning
+- Today's schedule
+- Upcoming assignments
+- Course progress
+- Attendance
+- Achievements
+- Certificates
+- Notifications
+
+Learning system features:
+
+- Video lessons
+- Text lessons
+- Downloadable notes
+- Interactive quizzes
+- Practice assignments
+- Coding exercises
+- Project submissions
+- Teacher feedback
+- Lesson completion tracking
+- Live class links
+- Recorded sessions where consent and access permit
+- Learning resources
+
+Add age-appropriate gamification:
+
+- Learning stars
+- Achievement badges
+- Level progression
+- Personal learning milestones
+- Course completion celebrations
+
+Avoid public rankings that expose children's performance or personal information.
+
+Automatically calculate course progress from completed required lessons and activities.
+
+Do not use AI to make consequential educational decisions without teacher review.
+
+---
+
+### 15. Parent dashboard
+
+Create a secure parent or guardian portal.
+
+Allow parents to manage multiple linked children.
+
+Features:
+
+- Student profile
+- Enrolled courses
+- Class schedules
+- Attendance
+- Assignment progress
+- Teacher feedback
+- Assessment results
+- Fee details
+- Payment history
+- Download receipts
+- Appointment booking
+- Upcoming events
+- Certificates
+- Notifications
+- Contact teacher or coordinator
+
+Generate understandable student progress reports.
+
+Include personalized recommendations for activities that parents can review with teachers.
+
+---
+
+### 16. Teacher dashboard
+
+Create a dedicated teacher portal.
+
+Features:
+
+- Assigned courses
+- Assigned batches
+- Class timetable
+- Student list
+- Attendance marking
+- Lesson uploads
+- Assignment creation
+- Quiz creation
+- Project review
+- Marks and feedback
+- Student progress
+- Class announcements
+- Certificate eligibility review
+
+Teachers must only access students and courses assigned to them.
+
+---
+
+### 17. Online events and workshops
+
+Create a dedicated public events page.
+
+Include:
+
+- Upcoming events
+- Past events
+- Online workshops
+- Offline workshops
+- School AI awareness sessions
+- Exhibitions
+- Coding competitions
+- Student project showcases
+- Teacher training events
+
+Create detailed event pages and event registration forms.
+
+Store participant details in the database.
+
+Implement registration confirmation, capacity management, waitlists and attendance tracking.
+
+Generate event reports and certificates only when eligibility conditions are satisfied.
+
+---
+
+### 18. AI-powered advanced features
+
+Implement optional AI features using a real backend AI provider integration.
+
+**AI course recommendation**
+
+Recommend age-appropriate courses based on class, interests, learning experience and learning goals.
+
+**AI learning assistant**
+
+Provide a friendly educational assistant that explains approved course concepts in simple English and Kannada.
+
+Use approved course material as the main knowledge source.
+
+Prevent unrestricted access to unsuitable content and personal student data.
+
+**AI quiz generator**
+
+Generate draft quizzes based on course topics and difficulty levels.
+
+Require teacher approval before publishing.
+
+**AI syllabus generator**
+
+Generate draft syllabus modules based on class, subject, skill level, duration and learning objectives.
+
+Allow administrators and teachers to edit and approve all generated content.
+
+**AI lesson content generator**
+
+Generate draft notes, activities, examples and practice questions.
+
+**AI performance insights**
+
+Summarize learning progress and identify topics that may require additional practice.
+
+Keep teachers responsible for evaluating students.
+
+**AI blog assistant**
+
+Generate draft Junior educational blogs with editable titles, descriptions and SEO metadata.
+
+**AI FAQ chatbot**
+
+Answer public questions about published courses, fees, timings, appointments and workshops.
+
+The chatbot must retrieve real information from the database and must not invent fees, availability or admission policies.
+
+When AI integration is not configured, display an appropriate unavailable message instead of generating dummy results.
+
+---
+
+### 19. Interactive learning playground
+
+Create an optional digital learning playground containing:
+
+- Beginner-friendly coding challenges
+- Python playground
+- Visual programming activities
+- Virtual robotics simulation
+- AI quizzes
+- Digital logic puzzles
+- Creative storytelling activities
+- Website design exercises
+
+Provide sandboxed code execution with restricted permissions, execution timeouts and resource limits.
+
+Do not execute arbitrary student code directly on the main application server.
+
+Ensure that students can complete learning activities without requiring physical robotics hardware where simulation is supported.
+
+---
+
+### 20. Database architecture
+
+Create relational database tables for:
+
+- users
+- roles
+- permissions
+- user_roles
+- student_profiles
+- parent_profiles
+- parent_student_links
+- teacher_profiles
+- schools
+- school_partnerships
+- course_categories
+- courses
+- course_modules
+- lessons
+- batches
+- batch_students
+- admissions
+- enrollments
+- schedules
+- attendance
+- assignments
+- assignment_submissions
+- quizzes
+- quiz_questions
+- quiz_attempts
+- student_progress
+- appointments
+- appointment_slots
+- counsellor_availability
+- events
+- event_registrations
+- event_attendance
+- blogs
+- blog_categories
+- blog_tags
+- enquiries
+- leads
+- lead_followups
+- payments
+- invoices
+- refunds
+- certificates
+- student_projects
+- testimonials
+- faqs
+- media_files
+- website_sections
+- announcements
+- notifications
+- consent_records
+- seo_settings
+- audit_logs
+- system_settings
+
+Use primary keys, foreign keys, indexes, uniqueness constraints, timestamps and status fields.
+
+Use transactions for payments, enrollment and booking operations.
+
+Prevent unauthorized database access.
+
+Ensure that all information persists across devices, browser refreshes and deployments.
+
+Do not use localStorage as the primary database.
+
+---
+
+### 21. Backend APIs
+
+Implement working APIs for:
+
+- Authentication
+- User profiles
+- Role management
+- Courses
+- Modules
+- Lessons
+- Batches
+- Admissions
+- Enrollments
+- Attendance
+- Assignments
+- Assessments
+- Student progress
+- Appointment availability
+- Appointment booking
+- Events
+- Event registration
+- Blogs
+- Enquiries
+- Lead management
+- Payments
+- Certificates
+- Media uploads
+- Notifications
+- Reports
+- Website settings
+
+Implement request validation, permission checks, consistent error responses, pagination, rate limiting and secure file upload validation.
+
+Provide API documentation using OpenAPI or Swagger.
+
+---
+
+### 22. Payment integration
+
+Integrate Razorpay using secure backend APIs.
+
+Support:
+
+- Course fee payments
+- Event registration payments
+- Installments where configured
+- Payment receipts
+- Invoice downloads
+- Payment history
+- Refund tracking
+- Offline payment recording by authorized staff
+
+Verify payment signatures and webhook events on the backend.
+
+Make payment processing idempotent.
+
+Only activate paid enrollment after verified payment.
+
+Use test mode during development.
+
+Do not collect or store card details directly.
+
+---
+
+### 23. Notifications and communication
+
+Implement notification templates for:
+
+- Admission confirmation
+- Appointment confirmation
+- Appointment reminder
+- Trial class reminder
+- Course enrollment
+- Payment confirmation
+- Fee reminder
+- Class reminder
+- Assignment notification
+- Event registration
+- Certificate availability
+
+Support in-app notifications and email.
+
+Provide WhatsApp and SMS integration when authorized provider credentials are available.
+
+Store delivery status and failure information.
+
+Do not mark notifications as successfully delivered unless confirmed by the provider.
+
+---
+
+### 24. SEO and AEO optimization
+
+Make the public website search-engine friendly.
+
+Implement prerendering or server rendering for important public React routes.
+
+Include:
+
+- Unique page titles
+- Meta descriptions
+- Canonical URLs
+- Open Graph metadata
+- Featured images
+- Twitter card metadata
+- XML sitemap
+- robots.txt
+- Breadcrumb navigation
+- Semantic HTML
+- Image alternative text
+- Internal linking
+- Responsive layouts
+- Structured educational content
+- Accessible FAQs
+
+Use valid structured data where applicable:
+
+- Organization
+- EducationalOrganization
+- Course
+- Event
+- Article
+- BreadcrumbList
+- FAQPage
+
+Use structured data only when supported by actual visible content.
+
+Do not promise rich search results.
+
+Target relevant keywords such as:
+
+- AI classes for kids in Hubli
+- AI courses for school students
+- Coding classes for children
+- Robotics classes in Hubballi
+- Artificial Intelligence courses for Class 4 to 12
+- Online AI classes for students
+- AI education for schools in Karnataka
+- AI workshops for school students
+- AI teacher training in Karnataka
+
+Prevent indexing of private dashboards, login pages and student information.
+
+---
+
+### 25. Security, child privacy and accessibility
+
+Because the platform is intended for school students, make child privacy a core requirement.
+
+Implement:
+
+- Guardian consent workflows
+- Age-appropriate account management
+- Minimal personal data collection
+- Private student profiles
+- Secure authentication
+- Backend authorization
+- Input sanitization
+- SQL injection prevention
+- Cross-site scripting prevention
+- Rate limiting
+- Secure password handling
+- HTTPS
+- Security headers
+- Admin audit logs
+- Secure file storage
+- Data retention settings
+- Account deletion request workflows
+- Restricted access to student photographs and videos
+- Consent withdrawal management
+
+Do not include targeted behavioural advertising, unrestricted student-to-stranger messaging or public student personal details.
+
+Implement applicable Indian data protection requirements and obtain legal review before production launch.
+
+Do not claim legal compliance or security certification without appropriate verification.
+
+Target WCAG 2.2 AA accessibility.
+
+Support keyboard navigation, screen readers, readable contrast, accessible forms and reduced-motion preferences.
+
+---
+
+### 26. Website performance
+
+Optimize the website without sacrificing visual quality.
+
+Requirements:
+
+- Optimized WebP and AVIF images
+- Compressed 3D assets
+- Lazy loading
+- Code splitting
+- Responsive image sizes
+- Optimized fonts
+- Cached public content
+- Database query optimization
+- Loading skeletons
+- Error boundaries
+- Graceful fallback for unsupported 3D rendering
+- Optimized mobile experience
+
+Target Lighthouse scores of 90 or higher where practical, but report actual measured results rather than fabricated scores.
+
+Keep animations smooth and avoid unnecessary GPU usage.
+
+---
+
+### 27. UI/UX quality requirements
+
+Every page must have a distinct, attractive layout.
+
+Use:
+
+- 3D educational characters
+- Animated educational icons
+- Bento grid layouts
+- Creative course cards
+- Interactive learning timelines
+- Soft gradient backgrounds
+- Floating decorative elements
+- Animated counters using real data
+- Scroll-triggered animations
+- Micro-interactions
+- Consistent visual hierarchy
+- Clear CTA buttons
+
+Maintain a colourful, child-friendly public website and a clean, professional administration portal.
+
+Test responsive layouts for desktop, tablet and mobile devices.
+
+Avoid horizontal scrolling, overlapping elements, unreadable text and unnecessary animations.
+
+---
+
+### 28. Google Sheets and reporting integration
+
+Provide optional Google Sheets integration for:
+
+- Contact enquiries
+- Course enquiries
+- Admission requests
+- Trial class requests
+- Appointment bookings
+- Event registrations
+- School workshop requests
+
+Use separate worksheets inside one spreadsheet if configured.
+
+The PostgreSQL database must remain the primary source of truth.
+
+Implement synchronization status, retry handling and duplicate prevention.
+
+Do not expose Google API credentials in frontend code.
+
+Allow administrators to download reports in Excel, CSV and PDF formats.
+
+---
+
+### 29. Testing and validation
+
+Before completing the application, test the following end-to-end workflows:
+
+1. New student admission and guardian consent.
+2. Administrator reviewing an application.
+3. Parent booking a trial class.
+4. Appointment availability and confirmation.
+5. Payment processing and enrollment.
+6. Student login and course access.
+7. Teacher creating and reviewing assignments.
+8. Attendance and progress calculation.
+9. Parent viewing student performance.
+10. Administrator creating a course.
+11. Administrator publishing a blog.
+12. Event creation and participant registration.
+13. Certificate generation and verification.
+14. Website CMS content updates.
+15. Report generation and export.
+16. Password recovery.
+17. Unauthorized role access prevention.
+18. Database persistence across devices.
+19. Mobile responsiveness.
+20. Error handling when third-party APIs are unavailable.
+
+Include automated unit tests, integration tests and end-to-end tests for critical workflows.
+
+Fix broken links, non-working buttons, invalid routes, console errors and API errors.
+
+---
+
+### 30. Final deliverables
+
+Deliver the complete application with:
+
+- Public website
+- 3D animated hero section
+- All public pages
+- Secure authentication
+- Backend source code
+- Database schema and migrations
+- Super admin dashboard
+- Admin panel
+- Student dashboard
+- Parent dashboard
+- Teacher dashboard
+- Learning Management System
+- CRM
+- Appointment system
+- Admission system
+- Payment integration
+- Event management
+- Blog management
+- Website CMS
+- Media library
+- SEO implementation
+- Reports and analytics
+- API documentation
+- Installation instructions
+- Deployment instructions
+- Testing report
+- Content migration report
+
+Develop the project in working phases, but ensure all phases form one integrated application.
+
+Do not stop after creating the homepage or dashboard design.
+
+Do not create dummy buttons, fake API responses, hardcoded dashboard statistics or non-functional forms.
+
+Clearly identify any functionality requiring external credentials or manual configuration.
+
+The final application must look like a premium educational technology product exclusively designed for NATTON SkillX Junior.

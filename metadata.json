@@ -1,0 +1,6 @@
+{
+  "name": "NATTON SkillX Junior",
+  "description": "Complete 3D animated educational platform, LMS, admission system, appointment booking, CRM, and multi-role school & parent portal for NATTON SkillX Junior (Class 4 to Class 12).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
