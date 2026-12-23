@@ -6,10 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
 import { GoogleGenAI, Type } from '@google/genai';
-import { initializeApp, getApps } from 'firebase-admin/app';
-import { getAuth } from 'firebase-admin/auth';
 import type { DecodedIdToken } from 'firebase-admin/auth';
-import { getFirestore } from 'firebase-admin/firestore';
 import {
   ADMIN_COLLECTIONS,
   ALLOWED_CMS_KEYS,
@@ -29,8 +26,8 @@ import {
   sanitizeString,
   setStoreCmsSetting,
   upsertStoreDoc,
-} from './serverStore.ts';
-import { generateLlmsTxt, generateRobotsTxt, generateSitemapXml } from './sitemap.ts';
+} from './serverStore.js';
+import { generateLlmsTxt, generateRobotsTxt, generateSitemapXml } from './sitemap.js';
 
 dotenv.config();
 
@@ -81,22 +78,49 @@ function loadFirebaseConfig(): { projectId?: string; firestoreDatabaseId?: strin
 
 const firebaseConfig = loadFirebaseConfig();
 
-let adminAuth: ReturnType<typeof getAuth> | null = null;
-let adminDb: ReturnType<typeof getFirestore> | null = null;
-try {
-  if (!getApps().length && firebaseConfig.projectId) {
-    initializeApp({
-      projectId: firebaseConfig.projectId,
-    });
-  }
-  if (getApps().length) {
-    adminAuth = getAuth();
-    adminDb = firebaseConfig.firestoreDatabaseId
-      ? getFirestore(firebaseConfig.firestoreDatabaseId)
-      : getFirestore();
-  }
-} catch (err) {
-  console.warn('Firebase Admin init skipped:', err instanceof Error ? err.message : String(err));
+interface LazyFirebaseAdmin {
+  verifyIdToken: (token: string) => Promise<DecodedIdToken>;
+  getUserDoc: (uid: string) => Promise<{ role?: string; status?: string } | null>;
+}
+
+let firebaseAdminPromise: Promise<LazyFirebaseAdmin | null> | null = null;
+
+async function getFirebaseAdmin(): Promise<LazyFirebaseAdmin | null> {
+  if (firebaseAdminPromise) return firebaseAdminPromise;
+  firebaseAdminPromise = (async () => {
+    try {
+      const [{ initializeApp, getApps }, { getAuth }, { getFirestore }] = await Promise.all([
+        import('firebase-admin/app'),
+        import('firebase-admin/auth'),
+        import('firebase-admin/firestore'),
+      ]);
+      if (!getApps().length && firebaseConfig.projectId) {
+        initializeApp({
+          projectId: firebaseConfig.projectId,
+        });
+      }
+      if (!getApps().length) return null;
+      const auth = getAuth();
+      const db = firebaseConfig.firestoreDatabaseId
+        ? getFirestore(firebaseConfig.firestoreDatabaseId)
+        : getFirestore();
+      return {
+        verifyIdToken: (token: string) => auth.verifyIdToken(token),
+        getUserDoc: async (uid: string) => {
+          try {
+            const snap = await db.collection('users').doc(uid).get();
+            return snap.exists ? (snap.data() as { role?: string; status?: string }) : null;
+          } catch {
+            return null;
+          }
+        },
+      };
+    } catch (err) {
+      console.warn('Firebase Admin init skipped:', err instanceof Error ? err.message : String(err));
+      return null;
+    }
+  })();
+  return firebaseAdminPromise;
 }
 
 const SUPER_ADMIN_EMAIL = 'uanusha017@gmail.com';
@@ -111,6 +135,17 @@ const ALLOWED_ADMIN_EMAILS = new Set([SUPER_ADMIN_EMAIL, DEFAULT_ADMIN_EMAIL]);
 function resolveSessionSecret(): string {
   if (process.env.ADMIN_SESSION_SECRET && process.env.ADMIN_SESSION_SECRET.trim() !== '') {
     return process.env.ADMIN_SESSION_SECRET.trim();
+  }
+  if (process.env.VERCEL) {
+    // Derive a deployment-consistent secret across stateless Vercel Lambda instances
+    // when ADMIN_SESSION_SECRET is not explicitly configured in Vercel env vars.
+    const seed = [
+      process.env.VERCEL_PROJECT_ID || firebaseConfig.projectId || 'nsxj',
+      process.env.VERCEL_ORG_ID || firebaseConfig.firestoreDatabaseId || 'default',
+      process.env.VERCEL_GIT_REPO_ID || 'nattonskillxjunior',
+      process.env.DEFAULT_ADMIN_PASSWORD || '',
+    ].join(':');
+    return crypto.createHash('sha256').update(seed).digest('hex');
   }
   const secretFile = path.join(STORE_DIR, '.session_secret');
   try {
@@ -313,12 +348,13 @@ const requireAuth = async (req: AuthRequest, res: Response, next: NextFunction) 
     return;
   }
 
-  if (!adminAuth) {
+  const fbAdmin = await getFirebaseAdmin();
+  if (!fbAdmin) {
     res.status(401).json({ error: 'Unauthorized: Invalid or expired session token.' });
     return;
   }
   try {
-    const decoded = await adminAuth.verifyIdToken(token);
+    const decoded = await fbAdmin.verifyIdToken(token);
     const email = (decoded.email || '').toLowerCase();
     if (ALLOWED_ADMIN_EMAILS.has(email)) {
       req.user = {
@@ -328,19 +364,15 @@ const requireAuth = async (req: AuthRequest, res: Response, next: NextFunction) 
       next();
       return;
     }
-    if (adminDb) {
-      const userSnap = await adminDb.collection('users').doc(decoded.uid).get();
-      if (userSnap.exists) {
-        const userData = userSnap.data() as { role?: string; status?: string };
-        if (
-          userData.status === 'active' &&
-          (userData.role === 'teacher' || userData.role === 'admin' || userData.role === 'super_admin')
-        ) {
-          req.user = { ...decoded, resolvedRole: userData.role };
-          next();
-          return;
-        }
-      }
+    const userData = await fbAdmin.getUserDoc(decoded.uid);
+    if (
+      userData &&
+      userData.status === 'active' &&
+      (userData.role === 'teacher' || userData.role === 'admin' || userData.role === 'super_admin')
+    ) {
+      req.user = { ...decoded, resolvedRole: userData.role };
+      next();
+      return;
     }
     res.status(403).json({
       error: 'Forbidden: Only authorized admin or invited teacher accounts may access this endpoint.',
@@ -519,6 +551,10 @@ export async function createApp() {
 
   const jsonParser = express.json({ limit: '1mb' });
   app.use((req, res, next) => {
+    if (req.body && typeof req.body === 'object' && !Buffer.isBuffer(req.body)) {
+      next();
+      return;
+    }
     if (req.readableEnded && req.body !== undefined) {
       next();
       return;

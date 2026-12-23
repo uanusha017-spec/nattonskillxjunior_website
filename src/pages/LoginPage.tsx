@@ -78,7 +78,14 @@ export function LoginPage() {
         navigate('/admin', { replace: true });
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to sign in with Google.');
+      const msg = err instanceof Error ? err.message : 'Unable to sign in with Google.';
+      if (msg.includes('auth/unauthorized-domain')) {
+        setError(
+          `This domain (${window.location.hostname}) is not yet authorized in Firebase Auth. Add it in Firebase Console -> Authentication -> Settings -> Authorized domains, or sign in with the email and password form above.`,
+        );
+      } else {
+        setError(msg);
+      }
     } finally {
       setBusy(false);
     }

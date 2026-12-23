@@ -1,4 +1,4 @@
-import { getStoreCmsSetting, getStoreDeletedIds, listStoreCollection } from './serverStore.ts';
+import { getStoreCmsSetting, getStoreDeletedIds, listStoreCollection } from './serverStore.js';
 
 export interface SitemapEntry {
   path: string;
