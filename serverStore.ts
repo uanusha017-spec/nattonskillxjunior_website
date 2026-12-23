@@ -2,12 +2,28 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+function resolveStoreBaseDir(): string {
+  try {
+    if (typeof __dirname === 'string' && __dirname) {
+      return __dirname;
+    }
+  } catch {
+    // ESM runtime without __dirname
+  }
+  try {
+    const metaUrl = import.meta.url;
+    if (typeof metaUrl === 'string' && metaUrl) {
+      return path.dirname(fileURLToPath(metaUrl));
+    }
+  } catch {
+    // CJS runtime without import.meta.url
+  }
+  return process.cwd();
+}
 
 export const STORE_DIR = process.env.VERCEL
   ? path.join('/tmp', 'nsxj-data')
-  : path.resolve(__dirname, '.data');
+  : path.resolve(resolveStoreBaseDir(), '.data');
 const STORE_FILE = path.join(STORE_DIR, 'platform-store.json');
 
 export interface PlatformStoreData {

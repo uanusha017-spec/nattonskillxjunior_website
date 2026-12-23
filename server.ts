@@ -34,14 +34,32 @@ import { generateLlmsTxt, generateRobotsTxt, generateSitemapXml } from './sitema
 
 dotenv.config();
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+function resolveServerDir(): string {
+  try {
+    if (typeof __dirname === 'string' && __dirname) {
+      return __dirname;
+    }
+  } catch {
+    // ESM runtime without __dirname
+  }
+  try {
+    const metaUrl = import.meta.url;
+    if (typeof metaUrl === 'string' && metaUrl) {
+      return path.dirname(fileURLToPath(metaUrl));
+    }
+  } catch {
+    // CJS runtime without import.meta.url
+  }
+  return process.cwd();
+}
+
+const serverDir = resolveServerDir();
 
 function loadFirebaseConfig(): { projectId?: string; firestoreDatabaseId?: string } {
   const candidates = [
     path.resolve(process.cwd(), 'firebase-applet-config.json'),
-    path.resolve(__dirname, 'firebase-applet-config.json'),
-    path.resolve(__dirname, '..', 'firebase-applet-config.json'),
+    path.resolve(serverDir, 'firebase-applet-config.json'),
+    path.resolve(serverDir, '..', 'firebase-applet-config.json'),
   ];
   for (const p of candidates) {
     try {
@@ -499,7 +517,14 @@ export async function createApp() {
     next();
   });
 
-  app.use(express.json({ limit: '1mb' }));
+  const jsonParser = express.json({ limit: '1mb' });
+  app.use((req, res, next) => {
+    if (req.readableEnded && req.body !== undefined) {
+      next();
+      return;
+    }
+    jsonParser(req, res, next);
+  });
 
   // Health & Config
   app.get('/api/health', (_req, res) => {
@@ -1668,7 +1693,7 @@ Note: This is a draft proposal for admin/teacher review.`,
       });
       app.use(vite.middlewares);
     } else {
-      const distPath = path.resolve(__dirname, 'dist');
+      const distPath = path.resolve(serverDir, 'dist');
       app.use(express.static(distPath));
       app.get('*', (_req, res) => {
         const indexFile = path.join(distPath, 'index.html');
