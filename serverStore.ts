@@ -5,7 +5,9 @@ import { fileURLToPath } from 'node:url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const STORE_DIR = path.resolve(__dirname, '.data');
+export const STORE_DIR = process.env.VERCEL
+  ? path.join('/tmp', 'nsxj-data')
+  : path.resolve(__dirname, '.data');
 const STORE_FILE = path.join(STORE_DIR, 'platform-store.json');
 
 export interface PlatformStoreData {
