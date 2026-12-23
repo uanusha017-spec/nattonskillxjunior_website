@@ -1555,7 +1555,10 @@ Note: This is a draft proposal for admin/teacher review.`,
       res.status(403).json({ error: 'Forbidden for your role.' });
       return;
     }
-    setStoreCmsSetting(key, req.body?.payload || {});
+    const rawPayload = req.body?.payload && typeof req.body.payload === 'object' && !Array.isArray(req.body.payload)
+      ? req.body.payload
+      : {};
+    setStoreCmsSetting(key, { ...rawPayload, _updatedAtMs: Date.now() });
     res.json({ saved: true, key });
   });
 

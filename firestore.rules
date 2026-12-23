@@ -369,18 +369,22 @@ service cloud.firestore {
 
     function isValidBlog(data) {
       return data.keys().hasAll(['slug', 'title', 'excerpt', 'content', 'category', 'authorName', 'readingTime', 'status', 'createdAt', 'updatedAt'])
-        && data.keys().hasOnly(['slug', 'title', 'excerpt', 'content', 'category', 'authorName', 'readingTime', 'featuredImageUrl', 'status', 'seoTitle', 'metaDescription', 'publishedAt', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['slug', 'title', 'excerpt', 'content', 'category', 'tags', 'featured', 'authorName', 'authorBio', 'readingTime', 'featuredImageUrl', 'status', 'seoTitle', 'metaDescription', 'focusKeyword', 'publishedAt', 'createdAt', 'updatedAt'])
         && isNonEmptyStr(data.slug, 140)
         && isNonEmptyStr(data.title, 200)
         && isNonEmptyStr(data.excerpt, 600)
         && isNonEmptyStr(data.content, 20000)
         && isNonEmptyStr(data.category, 80)
+        && (!('tags' in data) || (data.tags is list && data.tags.size() <= 20))
+        && (!('featured' in data) || data.featured is bool)
         && isNonEmptyStr(data.authorName, 120)
+        && (!('authorBio' in data) || isOptStr(data.authorBio, 600))
         && isNonEmptyStr(data.readingTime, 30)
         && (!('featuredImageUrl' in data) || isOptStr(data.featuredImageUrl, 400))
         && data.status in ['draft', 'published']
         && (!('seoTitle' in data) || isOptStr(data.seoTitle, 200))
         && (!('metaDescription' in data) || isOptStr(data.metaDescription, 300))
+        && (!('focusKeyword' in data) || isOptStr(data.focusKeyword, 120))
         && (!('publishedAt' in data) || isOptStr(data.publishedAt, 40))
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
@@ -815,7 +819,7 @@ service cloud.firestore {
         && incoming().createdAt == request.time && incoming().updatedAt == request.time;
       allow update: if isValidId(blogId) && isStaff(['content_editor']) && isValidBlog(incoming())
         && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time
-        && incoming().diff(existing()).affectedKeys().hasOnly(['slug', 'title', 'excerpt', 'content', 'category', 'authorName', 'readingTime', 'featuredImageUrl', 'status', 'seoTitle', 'metaDescription', 'publishedAt', 'updatedAt']);
+        && incoming().diff(existing()).affectedKeys().hasOnly(['slug', 'title', 'excerpt', 'content', 'category', 'tags', 'featured', 'authorName', 'authorBio', 'readingTime', 'featuredImageUrl', 'status', 'seoTitle', 'metaDescription', 'focusKeyword', 'publishedAt', 'updatedAt']);
       allow delete: if isValidId(blogId) && isAdmin();
     }
 

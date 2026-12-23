@@ -124,6 +124,49 @@ async function fetchPublicCatalogOverlay<T>(collectionName: string, queryStr = '
   }
 }
 
+export const getSortTime = (item: unknown): number => {
+  if (!item || typeof item !== 'object') return 0;
+  const rec = item as Record<string, unknown>;
+  if (typeof rec._createdAtMs === 'number') return rec._createdAtMs;
+  if (typeof rec._updatedAtMs === 'number') return rec._updatedAtMs;
+  const ca = rec.createdAt as { toMillis?: () => number; seconds?: number } | undefined;
+  if (ca && typeof ca.toMillis === 'function') return ca.toMillis();
+  if (ca && typeof ca.seconds === 'number') return ca.seconds * 1000;
+  if (typeof rec.publishedAt === 'string') {
+    const t = Date.parse(rec.publishedAt);
+    if (!Number.isNaN(t)) return t;
+  }
+  return 0;
+};
+
+const getUpdatedTime = (item: unknown): number => {
+  if (!item || typeof item !== 'object') return 0;
+  const rec = item as Record<string, unknown>;
+  if (typeof rec._updatedAtMs === 'number') return rec._updatedAtMs;
+  const ua = rec.updatedAt as { toMillis?: () => number; seconds?: number } | undefined;
+  if (ua && typeof ua.toMillis === 'function') return ua.toMillis();
+  if (ua && typeof ua.seconds === 'number') return ua.seconds * 1000;
+  return getSortTime(item);
+};
+
+function cleanForFirestore(obj: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(obj)) {
+    if (
+      v === undefined ||
+      k === 'id' ||
+      k === '_createdAtMs' ||
+      k === '_updatedAtMs' ||
+      k === 'createdAt' ||
+      k === 'updatedAt'
+    ) {
+      continue;
+    }
+    out[k] = v;
+  }
+  return out;
+}
+
 export function mergeCatalogRecords<T extends { id: string }>(
   seedList: T[],
   firestoreList: T[],
@@ -142,27 +185,49 @@ export function mergeCatalogRecords<T extends { id: string }>(
   for (const item of serverList) {
     if (!deletedSet.has(item.id)) {
       const prev = byId.get(item.id);
-      byId.set(item.id, prev ? { ...prev, ...item } : item);
+      if (!prev) {
+        byId.set(item.id, item);
+      } else {
+        const prevUpdated = getUpdatedTime(prev);
+        const srvUpdated = getUpdatedTime(item);
+        byId.set(item.id, prevUpdated > srvUpdated ? { ...item, ...prev } : { ...prev, ...item });
+      }
     }
   }
 
   return Array.from(byId.values());
 }
 
-export const getSortTime = (item: unknown): number => {
-  if (!item || typeof item !== 'object') return 0;
-  const rec = item as Record<string, unknown>;
-  if (typeof rec._createdAtMs === 'number') return rec._createdAtMs;
-  if (typeof rec._updatedAtMs === 'number') return rec._updatedAtMs;
-  const ca = rec.createdAt as { toMillis?: () => number; seconds?: number } | undefined;
-  if (ca && typeof ca.toMillis === 'function') return ca.toMillis();
-  if (ca && typeof ca.seconds === 'number') return ca.seconds * 1000;
-  if (typeof rec.publishedAt === 'string') {
-    const t = Date.parse(rec.publishedAt);
-    if (!Number.isNaN(t)) return t;
+async function fetchDeletedCatalogMap(): Promise<Record<string, string[]>> {
+  try {
+    const snap = await getDoc(doc(db, 'cms_settings', 'deleted_catalog'));
+    if (snap.exists()) {
+      const payload = (snap.data() as { payload?: Record<string, string[]> })?.payload;
+      if (payload && typeof payload === 'object') return payload;
+    }
+  } catch {
+    // ignore
   }
-  return 0;
-};
+  return {};
+}
+
+async function recordCloudTombstone(collectionName: string, id: string): Promise<void> {
+  if (!auth.currentUser) return;
+  try {
+    const map = await fetchDeletedCatalogMap();
+    const list = Array.isArray(map[collectionName]) ? map[collectionName] : [];
+    if (!list.includes(id)) {
+      const next = { ...map, [collectionName]: [...list, id].slice(-200) };
+      await setDoc(doc(db, 'cms_settings', 'deleted_catalog'), {
+        key: 'deleted_catalog',
+        payload: next,
+        updatedAt: serverTimestamp(),
+      });
+    }
+  } catch {
+    // non-fatal
+  }
+}
 
 // ---------------- Public Catalog Loaders (with graceful baseline fallback) ----------------
 
@@ -227,7 +292,7 @@ function normalizeCourseCatalog(docs: Course[], serverOverrideIds: Set<string> =
 }
 
 export async function fetchPublishedCourses(includeUnpublished = false): Promise<Course[]> {
-  const [fsDocs, overlay] = await Promise.all([
+  const [fsDocs, overlay, delMap] = await Promise.all([
     (async () => {
       try {
         const q = includeUnpublished
@@ -240,13 +305,15 @@ export async function fetchPublishedCourses(includeUnpublished = false): Promise
       }
     })(),
     fetchPublicCatalogOverlay<Course>('courses'),
+    fetchDeletedCatalogMap(),
   ]);
 
+  const combinedDeleted = Array.from(new Set([...overlay.deletedIds, ...(delMap.courses || [])]));
   const merged = mergeCatalogRecords(
     SEED_COURSES,
     fsDocs,
     overlay.items,
-    overlay.deletedIds,
+    combinedDeleted,
   );
   const serverOverrideIds = new Set(overlay.items.map((item) => item.id));
   const normalized = normalizeCourseCatalog(merged, serverOverrideIds);
@@ -307,7 +374,7 @@ export async function fetchBatches(): Promise<Batch[]> {
 }
 
 export async function fetchEvents(includeUnpublished = false): Promise<JuniorEvent[]> {
-  const [fsDocs, overlay] = await Promise.all([
+  const [fsDocs, overlay, delMap] = await Promise.all([
     (async () => {
       try {
         const q = includeUnpublished
@@ -331,13 +398,15 @@ export async function fetchEvents(includeUnpublished = false): Promise<JuniorEve
       }
     })(),
     fetchPublicCatalogOverlay<JuniorEvent>('events'),
+    fetchDeletedCatalogMap(),
   ]);
-  const merged = mergeCatalogRecords(SEED_EVENTS, fsDocs, overlay.items, overlay.deletedIds);
+  const combinedDeleted = Array.from(new Set([...overlay.deletedIds, ...(delMap.events || [])]));
+  const merged = mergeCatalogRecords(SEED_EVENTS, fsDocs, overlay.items, combinedDeleted);
   return includeUnpublished ? merged : merged.filter((e) => e.published);
 }
 
 export async function fetchBlogs(includeDrafts = false): Promise<BlogPost[]> {
-  const [fsDocs, overlay] = await Promise.all([
+  const [fsDocs, overlay, delMap] = await Promise.all([
     (async () => {
       try {
         const q = includeDrafts
@@ -361,15 +430,17 @@ export async function fetchBlogs(includeDrafts = false): Promise<BlogPost[]> {
       }
     })(),
     fetchPublicCatalogOverlay<BlogPost>('blogs'),
+    fetchDeletedCatalogMap(),
   ]);
 
-  const merged = mergeCatalogRecords(SEED_BLOGS, fsDocs, overlay.items, overlay.deletedIds)
+  const combinedDeleted = Array.from(new Set([...overlay.deletedIds, ...(delMap.blogs || [])]));
+  const merged = mergeCatalogRecords(SEED_BLOGS, fsDocs, overlay.items, combinedDeleted)
     .sort((a, b) => getSortTime(b) - getSortTime(a));
   return includeDrafts ? merged : merged.filter((b) => b.status === 'published');
 }
 
 export async function fetchFaqs(includeUnpublished = false): Promise<FaqItem[]> {
-  const [fsDocs, overlay] = await Promise.all([
+  const [fsDocs, overlay, delMap] = await Promise.all([
     (async () => {
       try {
         const q = includeUnpublished
@@ -382,8 +453,10 @@ export async function fetchFaqs(includeUnpublished = false): Promise<FaqItem[]> 
       }
     })(),
     fetchPublicCatalogOverlay<FaqItem>('faqs'),
+    fetchDeletedCatalogMap(),
   ]);
-  const merged = mergeCatalogRecords(SEED_FAQS, fsDocs, overlay.items, overlay.deletedIds)
+  const combinedDeleted = Array.from(new Set([...overlay.deletedIds, ...(delMap.faqs || [])]));
+  const merged = mergeCatalogRecords(SEED_FAQS, fsDocs, overlay.items, combinedDeleted)
     .sort((a, b) => a.orderIndex - b.orderIndex);
   return includeUnpublished ? merged : merged.filter((f) => f.published);
 }
@@ -490,43 +563,70 @@ export async function fetchPublishedMedia(includeAll = false): Promise<MediaFile
 }
 
 export async function fetchCmsSetting<T>(key: string, fallback: T): Promise<T> {
-  try {
-    const res = await fetch(`/api/public/cms/${key}`, { cache: 'no-store' });
-    if (res.ok) {
-      const data = (await res.json()) as { payload?: T | null };
-      if (data.payload) return data.payload;
-    }
-  } catch {
-    // fallback to Firestore below
+  const [srvResult, fsResult] = await Promise.all([
+    (async () => {
+      try {
+        const res = await fetch(`/api/public/cms/${key}`, { cache: 'no-store' });
+        if (res.ok) {
+          const data = (await res.json()) as { payload?: (T & { _updatedAtMs?: number }) | null };
+          if (data.payload) {
+            const updatedAtMs = typeof data.payload._updatedAtMs === 'number' ? data.payload._updatedAtMs : 0;
+            return { payload: data.payload as T, updatedAtMs };
+          }
+        }
+      } catch {
+        // ignore server fetch failure
+      }
+      return null;
+    })(),
+    (async () => {
+      try {
+        const snap = await getDoc(doc(db, 'cms_settings', key));
+        if (snap.exists()) {
+          const data = snap.data() as { payload?: T; updatedAt?: { toMillis?: () => number; seconds?: number } };
+          if (data.payload) {
+            const updatedAtMs =
+              typeof data.updatedAt?.toMillis === 'function'
+                ? data.updatedAt.toMillis()
+                : typeof data.updatedAt?.seconds === 'number'
+                  ? data.updatedAt.seconds * 1000
+                  : 0;
+            return { payload: data.payload, updatedAtMs };
+          }
+        }
+      } catch {
+        // ignore firestore failure
+      }
+      return null;
+    })(),
+  ]);
+
+  if (fsResult && srvResult) {
+    return fsResult.updatedAtMs >= srvResult.updatedAtMs ? fsResult.payload : srvResult.payload;
   }
-  try {
-    const snap = await getDoc(doc(db, 'cms_settings', key));
-    if (snap.exists()) {
-      const data = snap.data() as { payload?: T };
-      if (data.payload) return data.payload;
-    }
-    return fallback;
-  } catch {
-    return fallback;
-  }
+  if (fsResult) return fsResult.payload;
+  if (srvResult) return srvResult.payload;
+  return fallback;
 }
 
 export async function saveCmsSetting(key: string, payload: Record<string, unknown>) {
+  const cleanPayload = cleanForFirestore(payload);
+  if (auth.currentUser) {
+    await setDoc(doc(db, 'cms_settings', key), {
+      key,
+      payload: cleanPayload,
+      updatedAt: serverTimestamp(),
+    });
+    void apiFetch(`/api/admin/cms/${key}`, {
+      method: 'PUT',
+      body: JSON.stringify({ payload: cleanPayload }),
+    }).catch(() => {});
+    return;
+  }
   await apiFetch(`/api/admin/cms/${key}`, {
     method: 'PUT',
-    body: JSON.stringify({ payload }),
+    body: JSON.stringify({ payload: cleanPayload }),
   });
-  if (auth.currentUser) {
-    try {
-      await setDoc(doc(db, 'cms_settings', key), {
-        key,
-        payload,
-        updatedAt: serverTimestamp(),
-      });
-    } catch {
-      // Server store already persisted for all devices
-    }
-  }
 }
 
 // Admin one-click seed of baseline catalog into cross-device store & Firestore
@@ -964,61 +1064,120 @@ export async function createOrUpdateDoc(
   isNew: boolean,
   seedBase?: Record<string, unknown>,
 ) {
-  await apiFetch(
-    isNew ? `/api/admin/collection/${collectionName}` : `/api/admin/collection/${collectionName}/${id}`,
-    {
-      method: isNew ? 'POST' : 'PATCH',
-      body: JSON.stringify(isNew ? { id, data } : { data, seedBase }),
-    },
-  );
+  const cleanData = cleanForFirestore(data);
+  const cleanSeed = seedBase ? cleanForFirestore(seedBase) : undefined;
 
   if (auth.currentUser) {
-    try {
-      const ref = doc(db, collectionName, id);
-      if (isNew) {
+    const ref = doc(db, collectionName, id);
+    if (isNew) {
+      await setDoc(ref, {
+        ...cleanData,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      const snap = await getDoc(ref);
+      if (snap.exists()) {
+        await updateDoc(ref, {
+          ...cleanData,
+          updatedAt: serverTimestamp(),
+        });
+      } else if (cleanSeed) {
         await setDoc(ref, {
-          ...data,
+          ...cleanSeed,
+          ...cleanData,
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
         });
       } else {
-        const snap = await getDoc(ref);
-        if (snap.exists()) {
-          await updateDoc(ref, {
-            ...data,
-            updatedAt: serverTimestamp(),
-          });
-        } else if (seedBase) {
-          await setDoc(ref, {
-            ...seedBase,
-            ...data,
+        await setDoc(
+          ref,
+          {
+            ...cleanData,
             createdAt: serverTimestamp(),
             updatedAt: serverTimestamp(),
-          });
-        } else {
-          await updateDoc(ref, {
-            ...data,
-            updatedAt: serverTimestamp(),
-          });
-        }
+          },
+          { merge: true },
+        );
       }
-    } catch {
-      // Server store already persisted reliably across all devices
     }
+    void apiFetch(
+      isNew ? `/api/admin/collection/${collectionName}` : `/api/admin/collection/${collectionName}/${id}`,
+      {
+        method: isNew ? 'POST' : 'PATCH',
+        body: JSON.stringify(isNew ? { id, data: cleanData } : { data: cleanData, seedBase: cleanSeed }),
+      },
+    ).catch(() => {});
+    return;
   }
+
+  await apiFetch(
+    isNew ? `/api/admin/collection/${collectionName}` : `/api/admin/collection/${collectionName}/${id}`,
+    {
+      method: isNew ? 'POST' : 'PATCH',
+      body: JSON.stringify(isNew ? { id, data: cleanData } : { data: cleanData, seedBase: cleanSeed }),
+    },
+  );
 }
 
 export async function removeDoc(collectionName: string, id: string) {
+  if (auth.currentUser) {
+    await deleteDoc(doc(db, collectionName, id));
+    await recordCloudTombstone(collectionName, id);
+    void apiFetch(`/api/admin/collection/${collectionName}/${id}`, {
+      method: 'DELETE',
+    }).catch(() => {});
+    return;
+  }
   await apiFetch(`/api/admin/collection/${collectionName}/${id}`, {
     method: 'DELETE',
   });
-  if (auth.currentUser) {
-    try {
-      await deleteDoc(doc(db, collectionName, id));
-    } catch {
-      // Server store already deleted record & recorded tombstone
+}
+
+export async function syncLocalServerToFirestore(): Promise<number> {
+  if (!auth.currentUser) return 0;
+  let syncedCount = 0;
+  try {
+    const syncSnap = await fetchAdminServerSync();
+    for (const [col, items] of Object.entries(syncSnap.collections || {})) {
+      if (!Array.isArray(items)) continue;
+      for (const raw of items) {
+        const rec = raw as Record<string, unknown> & { id?: string; uid?: string };
+        const docId = rec.id || rec.uid;
+        if (!docId || typeof docId !== 'string') continue;
+        const clean = cleanForFirestore(rec);
+        try {
+          const ref = doc(db, col, docId);
+          const existing = await getDoc(ref);
+          if (!existing.exists()) {
+            await setDoc(ref, { ...clean, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+            syncedCount += 1;
+          } else {
+            await updateDoc(ref, { ...clean, updatedAt: serverTimestamp() });
+            syncedCount += 1;
+          }
+        } catch {
+          // Skip docs that fail strict schema rules
+        }
+      }
     }
+    for (const [key, payload] of Object.entries(syncSnap.cmsSettings || {})) {
+      if (!payload || typeof payload !== 'object') continue;
+      try {
+        await setDoc(doc(db, 'cms_settings', key), {
+          key,
+          payload: cleanForFirestore(payload as Record<string, unknown>),
+          updatedAt: serverTimestamp(),
+        });
+        syncedCount += 1;
+      } catch {
+        // ignore
+      }
+    }
+  } catch {
+    // ignore
   }
+  return syncedCount;
 }
 
 export async function logAuditEvent(actorUid: string, actorEmail: string, action: string, targetCollection: string, targetId: string, details = '') {

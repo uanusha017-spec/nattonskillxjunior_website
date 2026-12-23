@@ -68,6 +68,7 @@ import {
   submitAdmission,
   submitEnquiry,
   submitSchoolPartnership,
+  syncLocalServerToFirestore,
 } from '../services/firestoreService.ts';
 import { AdminAnalyticsPanel } from '../components/admin/AdminAnalyticsPanel.tsx';
 import { AdminCmsAndCatalogPanel } from '../components/admin/AdminCmsAndCatalogPanel.tsx';
@@ -463,8 +464,13 @@ export function AdminDashboardPage() {
   const handleConnectGoogle = async () => {
     try {
       await signInWithGoogle();
+      const pushed = await syncLocalServerToFirestore();
       setNeedsGoogleSync(false);
-      setToast('Google account connected. Live database access is active.');
+      setToast(
+        pushed > 0
+          ? `Google account connected & synced ${pushed} record(s) to Cloud across all devices.`
+          : 'Google account connected. Live cross-device Cloud sync is active.',
+      );
       await loadAll();
     } catch (err) {
       setToast(err instanceof Error ? err.message : 'Unable to sign in with Google.');
@@ -1103,6 +1109,21 @@ export function AdminDashboardPage() {
         </header>
 
         <main className="p-4 sm:p-6 space-y-6">
+          {!firebaseLinked && (
+            <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-950 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <strong>Cross-Device Cloud Sync Inactive:</strong> You are currently signed in via local session only. Connect your Google account so Blogs, Courses, FAQs, Leads &amp; Settings publish live across all devices and Vercel.
+              </div>
+              <button
+                type="button"
+                onClick={() => void handleConnectGoogle()}
+                className="px-3.5 py-2 rounded-xl bg-[#086A9D] hover:bg-[#101641] text-white font-semibold whitespace-nowrap transition-colors"
+              >
+                Connect Google Cloud Sync
+              </button>
+            </div>
+          )}
+
           {toast && (
             <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 flex flex-wrap items-center justify-between gap-2">
               <span>{toast}</span>
