@@ -96,7 +96,16 @@ export async function apiFetch<T>(url: string, options: RequestInit = {}): Promi
       ...(options.headers || {}),
     },
   });
-  const data = await res.json();
+  const rawText = await res.text();
+  let data: { error?: string } & Record<string, unknown> = {};
+  try {
+    data = rawText ? (JSON.parse(rawText) as { error?: string } & Record<string, unknown>) : {};
+  } catch {
+    if (!res.ok) {
+      throw new Error(`Server error (${res.status}). Please sign in with Google or check server logs.`);
+    }
+    throw new Error('Server returned an unexpected non-JSON response.');
+  }
   if (!res.ok) {
     throw new Error(data?.error || `Request failed with status ${res.status}`);
   }

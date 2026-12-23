@@ -59,7 +59,11 @@ export function LoginPage() {
       }
       navigate('/admin', { replace: true });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to sign in.');
+      const msg = err instanceof Error ? err.message : 'Unable to sign in.';
+      if (msg.toLowerCase().includes('first-run password setup')) {
+        setNeedsSetup(true);
+      }
+      setError(msg);
     } finally {
       setBusy(false);
     }

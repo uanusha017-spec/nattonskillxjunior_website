@@ -10,11 +10,11 @@ import { initializeApp, getApps } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import type { DecodedIdToken } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
-import firebaseConfig from './firebase-applet-config.json' with { type: 'json' };
 import {
   ADMIN_COLLECTIONS,
   ALLOWED_CMS_KEYS,
   PUBLIC_CATALOG_COLLECTIONS,
+  STORE_DIR,
   deleteStoreDoc,
   getAllStoreCmsSettings,
   getStoreCmsSetting,
@@ -37,18 +37,49 @@ dotenv.config();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-if (!getApps().length && firebaseConfig.projectId) {
-  initializeApp({
-    projectId: firebaseConfig.projectId,
-  });
+function loadFirebaseConfig(): { projectId?: string; firestoreDatabaseId?: string } {
+  const candidates = [
+    path.resolve(process.cwd(), 'firebase-applet-config.json'),
+    path.resolve(__dirname, 'firebase-applet-config.json'),
+    path.resolve(__dirname, '..', 'firebase-applet-config.json'),
+  ];
+  for (const p of candidates) {
+    try {
+      if (fs.existsSync(p)) {
+        return JSON.parse(fs.readFileSync(p, 'utf8')) as {
+          projectId?: string;
+          firestoreDatabaseId?: string;
+        };
+      }
+    } catch {
+      // continue trying next candidate
+    }
+  }
+  return {
+    projectId: 'hallowed-cortex-505713-q3',
+    firestoreDatabaseId: 'ai-studio-5a394fa3-bd04-4f56-91bd-d151220bed74',
+  };
 }
 
-const adminAuth = getApps().length ? getAuth() : null;
-const adminDb = getApps().length
-  ? firebaseConfig.firestoreDatabaseId
-    ? getFirestore(firebaseConfig.firestoreDatabaseId)
-    : getFirestore()
-  : null;
+const firebaseConfig = loadFirebaseConfig();
+
+let adminAuth: ReturnType<typeof getAuth> | null = null;
+let adminDb: ReturnType<typeof getFirestore> | null = null;
+try {
+  if (!getApps().length && firebaseConfig.projectId) {
+    initializeApp({
+      projectId: firebaseConfig.projectId,
+    });
+  }
+  if (getApps().length) {
+    adminAuth = getAuth();
+    adminDb = firebaseConfig.firestoreDatabaseId
+      ? getFirestore(firebaseConfig.firestoreDatabaseId)
+      : getFirestore();
+  }
+} catch (err) {
+  console.warn('Firebase Admin init skipped:', err instanceof Error ? err.message : String(err));
+}
 
 const SUPER_ADMIN_EMAIL = 'uanusha017@gmail.com';
 const DEFAULT_ADMIN_EMAIL = (process.env.DEFAULT_ADMIN_EMAIL || 'nattonskillxjunior@gmail.com')
@@ -59,12 +90,56 @@ const DEFAULT_TEACHER_EMAIL = (process.env.DEFAULT_TEACHER_EMAIL || 'nattonteach
   .toLowerCase();
 const ALLOWED_ADMIN_EMAILS = new Set([SUPER_ADMIN_EMAIL, DEFAULT_ADMIN_EMAIL]);
 
-const ADMIN_SESSION_SECRET =
-  process.env.ADMIN_SESSION_SECRET && process.env.ADMIN_SESSION_SECRET.trim() !== ''
-    ? process.env.ADMIN_SESSION_SECRET.trim()
-    : crypto.randomBytes(32).toString('hex');
+function resolveSessionSecret(): string {
+  if (process.env.ADMIN_SESSION_SECRET && process.env.ADMIN_SESSION_SECRET.trim() !== '') {
+    return process.env.ADMIN_SESSION_SECRET.trim();
+  }
+  const secretFile = path.join(STORE_DIR, '.session_secret');
+  try {
+    if (fs.existsSync(secretFile)) {
+      const existing = fs.readFileSync(secretFile, 'utf8').trim();
+      if (existing.length >= 32) return existing;
+    }
+    const generated = crypto.randomBytes(32).toString('hex');
+    fs.mkdirSync(STORE_DIR, { recursive: true });
+    fs.writeFileSync(secretFile, generated, 'utf8');
+    return generated;
+  } catch {
+    return crypto.randomBytes(32).toString('hex');
+  }
+}
 
-let claimedAdminCreds: { salt: string; hashHex: string } | null = null;
+const ADMIN_SESSION_SECRET = resolveSessionSecret();
+
+const ADMIN_CREDS_FILE = path.join(STORE_DIR, '.admin_creds.json');
+
+function loadClaimedAdminCreds(): { salt: string; hashHex: string } | null {
+  try {
+    if (fs.existsSync(ADMIN_CREDS_FILE)) {
+      const parsed = JSON.parse(fs.readFileSync(ADMIN_CREDS_FILE, 'utf8')) as {
+        salt?: string;
+        hashHex?: string;
+      };
+      if (parsed.salt && parsed.hashHex) {
+        return { salt: parsed.salt, hashHex: parsed.hashHex };
+      }
+    }
+  } catch {
+    // ignore read errors
+  }
+  return null;
+}
+
+function saveClaimedAdminCreds(creds: { salt: string; hashHex: string }): void {
+  try {
+    fs.mkdirSync(STORE_DIR, { recursive: true });
+    fs.writeFileSync(ADMIN_CREDS_FILE, JSON.stringify(creds), { encoding: 'utf8', mode: 0o600 });
+  } catch {
+    // non-fatal
+  }
+}
+
+let claimedAdminCreds: { salt: string; hashHex: string } | null = loadClaimedAdminCreds();
 let claimedTeacherCreds: { salt: string; hashHex: string } | null = {
   salt: '3d673b9a14dc428c724e001900dab7d4',
   hashHex:
@@ -466,6 +541,7 @@ export async function createApp() {
     const salt = crypto.randomBytes(16).toString('hex');
     const hashHex = crypto.scryptSync(password, salt, 64).toString('hex');
     claimedAdminCreds = { salt, hashHex };
+    saveClaimedAdminCreds(claimedAdminCreds);
 
     const user = {
       uid: 'default_admin_user',
@@ -1584,7 +1660,8 @@ Note: This is a draft proposal for admin/teacher review.`,
   // Vite dev middleware or static production build (skipped on Vercel where CDN + vercel.json serve dist/)
   if (!process.env.VERCEL) {
     if (process.env.NODE_ENV !== 'production') {
-      const { createServer: createViteServer } = await import('vite');
+      const vitePkg = 'vite';
+      const { createServer: createViteServer } = await import(/* @vite-ignore */ vitePkg);
       const vite = await createViteServer({
         server: { middlewareMode: true },
         appType: 'spa',
