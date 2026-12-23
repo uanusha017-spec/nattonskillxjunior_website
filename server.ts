@@ -537,7 +537,7 @@ const openApiSpec = {
   },
 };
 
-export async function createApp() {
+export function createApiApp() {
   const app = express();
   app.set('trust proxy', 1);
 
@@ -1717,6 +1717,21 @@ Note: This is a draft proposal for admin/teacher review.`,
     res.setHeader('Cache-Control', 'no-store');
     res.send(generateLlmsTxt());
   });
+
+  // JSON error handler for API routes
+  app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+    if (!res.headersSent) {
+      res.status(500).json({
+        error: err instanceof Error ? err.message : 'Internal server error.',
+      });
+    }
+  });
+
+  return app;
+}
+
+export async function createApp() {
+  const app = createApiApp();
 
   // Vite dev middleware or static production build (skipped on Vercel where CDN + vercel.json serve dist/)
   if (!process.env.VERCEL) {
